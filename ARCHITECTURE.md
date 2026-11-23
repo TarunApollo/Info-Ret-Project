@@ -43,7 +43,8 @@ Info-Ret-Project/
 │   ├── app.mjs                        Fetch records and handle user actions
 │   ├── filters.mjs                    Mount the filter controls
 │   ├── snippets.mjs                   Render the highlighted excerpt
-│   └── results.mjs                    Render the results list
+│   ├── saved.mjs                      Persist device-local record snapshots
+│   └── results.mjs                    Render the results table and excerpts
 ├── compose.yaml                        Run a local Solr core
 └── vercel.json                         Vercel frontend output configuration
 ```
@@ -118,14 +119,17 @@ Everyone can start from the five-title sample. The baseline already calls each f
 | --- | --- | --- |
 | Ale | Filtering | Use `public/filters.mjs` for the controls and `retrieval/filters.mjs` for Solr filter queries. Try combining Fantasy, Kodansha, and the 2010s in the sample. |
 | Tarun | Snippets and UI/UX lead | Use `retrieval/snippets.mjs` to request and read highlighting, and `public/snippets.mjs` to render it. Try searching for **magic**, which appears in multiple sample descriptions. |
-| Jeffre | Tabular results | Replace the list in `public/results.mjs` with a table. Keep each title actionable and keep the call to the snippet renderer. The renderer returns `null` until snippets are available. |
+| Jeffre | Tabular results | `public/results.mjs` integrates the table from `jeffre/work`, with actionable titles, snippet/description excerpts, and shortlist controls. Narrow screens stack the same rows with metadata labels. |
 | All three | Automatic recommendations | Build the recommender together using the shared catalog. Return similar series by ID with a reason that the interface can show alongside each suggestion. |
 
 ### Feature interfaces
 
 - **Filtering.** `mountFilters(form, params)` adds named form controls and restores selections from the URL. The browser sends those values on search, browse, and page changes. `buildFilterQueries(params)` returns an array of Solr filter clauses, which the API forwards as repeated `fq` parameters. Start with the names `genre`, `publisher`, and `decade`.
 - **Snippets.** `highlightParams(query)` supplies Solr highlighting options. `resultSnippet(highlighting, id)` maps the result to an array of `{ text, match }` segments for that series. The browser passes the array to `renderSnippet(segments)`, which returns an element or `null`. The default array is empty. Render the segments as text and wrap matching segments in `<mark>`.
-- **Table.** `renderResults(container, items, openSeries)` owns the markup inside the results container. Use `openSeries(item.id)` for the series action and `renderSnippet(item.snippet ?? [])` for an optional excerpt.
+- **Table.** `renderResults(container, items, openSeries, { isSaved, toggleSaved } = {})` owns the markup inside the results container. `openSeries(item.id)` opens details, `isSaved(item.id)` reads shortlist state, and `toggleSaved(item)` receives the full record. The renderer calls `renderSnippet(item.snippet ?? [])`, falling back to a plain description excerpt when it returns `null`. The application owns state updates. Title buttons expose `data-series-id`; shortlist buttons expose `data-save-id` for state/focus updates.
+- **Shortlist.** `createSavedStore()` in `public/saved.mjs` exposes `items()`, `has(id)`, `toggle(item)`, `restore(item)`, and an initial `warning`. It stores public record snapshots without query-specific snippets under `panel.saved.v1` in localStorage. `toggle` returns `{ saved, item }`; `restore` re-adds the removed snapshot for Undo. Writes finish before in-memory state changes; failed writes throw and leave prior state intact. Invalid persisted entries are ignored with a warning. No server, account, or synchronization is involved.
+- **Browser state.** `public/app.mjs` owns URL/history, named filter control restoration, and scroll/focus restoration. `view=saved` selects the local shortlist while retaining catalog query/filter/page parameters; it is stripped before API requests. The shortlist shows snapshots without Solr requests. Catalog details still fetch by ID; saved details use the stored snapshot. This does not cache the site for offline loading.
+- **Details and sources.** Details show aliases, genres, full description, and shortlist controls. Source links permit HTTP(S) without credentials, open with `noopener noreferrer`, and use `View on [host]` labels. Do not infer language, completion, free access, or regional availability from a source URL.
 
 Restart the local Node server after changing a retrieval or API module. Reload the page after changing browser code.
 

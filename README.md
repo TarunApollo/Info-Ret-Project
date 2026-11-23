@@ -32,6 +32,18 @@ We will build four features. Each teammate owns one simple feature, and all thre
 
 **Automatic recommendations.** Suggest similar manga alongside search results and explain why the system selected them.
 
+## Discovery interface
+
+Results keep the tabular view with title, creator, genres, publisher, and debut year. Each title includes a three-line highlighted excerpt when search highlighting is available, or a description excerpt otherwise. These excerpts are not guaranteed spoiler-free. On narrow screens, rows stack with visible metadata labels and a Save action.
+
+- Choose **Save for later** from a result or its details. **Saved** opens your shortlist; **All manga** returns to the same catalog query, filters, and page.
+- Remove an item and choose **Undo** to restore it. Details include alternative titles, genres, the full description, and named external source links.
+- The shortlist is saved only in this browser on this device and site origin. It stores record snapshots, not live catalog updates; clearing browser data removes it. There are no accounts or cross-device sync.
+- Once the page is loaded, viewing saved records and their details does not require Solr. This is not an offline-installed app: loading the site still requires its files.
+- If browser storage is blocked or full, saving reports an error without claiming success. Corrupt saved entries are ignored with a warning so catalog browsing still works.
+
+Search, page, and view changes support browser Back/Forward. Closing details with Close or Escape restores focus and scroll position. External sources open in a new tab; a link does not guarantee free chapters, a complete translation, or availability in your region.
+
 
 ## Local setup and architecture
 

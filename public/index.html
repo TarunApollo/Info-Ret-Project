@@ -29,8 +29,18 @@
     </section>
     <section id="catalog" class="catalog" aria-labelledby="catalog-title">
       <h2 id="catalog-title" tabindex="-1">Browse the catalog</h2>
+      <nav class="catalog-views" aria-label="Catalog views">
+        <button type="button" id="all-series" aria-pressed="true">All manga</button>
+        <button type="button" id="saved-series" aria-pressed="false">Saved <span id="saved-count">0</span></button>
+      </nav>
+      <p id="saved-note" class="catalog-note" hidden>Saved on this device. These are snapshots from when you saved them, not live catalog updates. Clearing browser data removes them.</p>
       <form id="catalog-filters" aria-label="Catalog filters" hidden></form>
       <p id="catalog-status" role="status"></p>
+      <p id="storage-status" class="catalog-note" role="status" hidden></p>
+      <div id="saved-notice" class="saved-notice" role="status" hidden>
+        <span id="saved-message"></span>
+        <button type="button" id="undo-save" hidden>Undo</button>
+      </div>
       <div id="results"></div>
       <nav id="pagination" class="pagination" aria-label="Catalog pages" hidden>
         <button type="button" id="previous-page">Previous</button>
@@ -42,7 +52,12 @@
     <form method="dialog"><button type="submit">Close</button></form>
     <h2 id="detail-title" tabindex="-1">Series details</h2>
     <p id="detail-creator"></p>
+    <p id="detail-aliases" hidden></p>
+    <p id="detail-genres" hidden></p>
+    <button type="button" id="detail-save" class="save-button" disabled>Save for later</button>
     <p id="detail-description" role="status"></p>
+    <h3>Explore sources</h3>
+    <p class="catalog-note">External sites open in a new tab. A source link does not guarantee free chapters or availability in your region.</p>
     <ul id="detail-sources"></ul>
   </dialog>
 </body>

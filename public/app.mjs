@@ -1,5 +1,6 @@
 import { renderResults } from "./results.mjs";
 import { mountFilters } from "./filters.mjs";
+import { createSavedStore } from "./saved.mjs";
 
 const byId = id => document.getElementById(id);
 const searchInput = byId("search-input");
@@ -9,16 +10,101 @@ const status = byId("catalog-status");
 const results = byId("results");
 const pagination = byId("pagination");
 const detail = byId("series-detail");
-
-const locationInfo = new URL(location.href);
-let query = (locationInfo.searchParams.get("q") ?? "").slice(0, 120);
-let page = Number(locationInfo.searchParams.get("page") ?? 1);
-if (!Number.isInteger(page) || page < 1 || page > 1000) page = 1;
-searchInput.value = query;
-mountFilters(filterForm, locationInfo.searchParams);
-filterForm.hidden = filterForm.elements.length === 0;
+const saved = createSavedStore();
 let listRequest;
 let detailRequest;
+let currentItems = [];
+let detailItem;
+let detailOrigin;
+let detailScroll = 0;
+let undoItem;
+
+mountFilters(filterForm, new URL(location.href).searchParams);
+history.scrollRestoration = "manual";
+
+function isSavedView() {
+  return new URL(location.href).searchParams.get("view") === "saved";
+}
+
+function pageNumber(params) {
+  const page = Number(params.get("page") ?? 1);
+  return Number.isInteger(page) && page >= 1 && page <= 1000 ? page : 1;
+}
+
+function storageMessage(message) {
+  byId("storage-status").textContent = message;
+  byId("storage-status").hidden = !message;
+}
+
+function syncSavedControls() {
+  byId("saved-count").textContent = saved.items().length;
+  for (const button of results.querySelectorAll("[data-save-id]")) {
+    const active = saved.has(button.dataset.saveId);
+    button.textContent = active ? "Remove" : "Save for later";
+    button.setAttribute("aria-pressed", String(active));
+    const item = currentItems.find(item => item.id === button.dataset.saveId);
+    button.setAttribute("aria-label", `${active ? "Remove" : "Save"} ${item?.title ?? "series"}${active ? " from saved" : " for later"}`);
+  }
+  byId("detail-save").disabled = !detailItem;
+  const active = detailItem ? saved.has(detailItem.id) : false;
+  byId("detail-save").textContent = active ? "Remove from saved" : "Save for later";
+  byId("detail-save").setAttribute("aria-pressed", String(active));
+}
+
+function renderCurrentItems() {
+  renderResults(results, currentItems, showSeries, {
+    isSaved: id => saved.has(id),
+    toggleSaved
+  });
+  syncSavedControls();
+}
+
+function renderSavedItems() {
+  currentItems = saved.items();
+  renderCurrentItems();
+  status.textContent = currentItems.length
+    ? `${currentItems.length} saved series`
+    : "Nothing saved yet. Browse All manga and choose Save for later to keep a shortlist.";
+}
+
+function announceSaved(message) {
+  byId("saved-notice").hidden = false;
+  byId("saved-message").textContent = message;
+  byId("undo-save").hidden = !undoItem;
+}
+
+function toggleSaved(item) {
+  try {
+    const change = saved.toggle(item);
+    storageMessage("");
+    undoItem = change.saved ? null : change.item;
+    const focusedId = document.activeElement?.dataset.saveId;
+    if (isSavedView()) {
+      renderSavedItems();
+      if (focusedId && !detail.open) heading.focus({ preventScroll: true });
+    } else syncSavedControls();
+    announceSaved(change.saved ? `Saved ${item.title} on this device.` : `Removed ${item.title} from saved.`);
+  } catch (error) {
+    storageMessage(error.message);
+  }
+}
+
+byId("undo-save").addEventListener("click", () => {
+  if (!undoItem) return;
+  try {
+    const item = saved.restore(undoItem);
+    undoItem = null;
+    storageMessage("");
+    if (isSavedView()) renderSavedItems();
+    else syncSavedControls();
+    announceSaved(`Restored ${item.title} to saved.`);
+    // The Undo control is now hidden, so move focus to a meaningful destination.
+    if (detail.open) byId("detail-save").focus({ preventScroll: true });
+    else heading.focus({ preventScroll: true });
+  } catch (error) {
+    storageMessage(error.message);
+  }
+});
 
 async function fetchSeries(params, signal) {
   const response = await fetch(`/api/series?${new URLSearchParams(params)}`, { signal });
@@ -27,96 +113,200 @@ async function fetchSeries(params, signal) {
   return payload;
 }
 
-async function loadResults({ focus = false } = {}) {
+function restoreControls(params) {
+  searchInput.value = (params.get("q") ?? "").slice(0, 120);
+  for (const control of filterForm.elements) {
+    if (!control.name) continue;
+    if (control.type === "checkbox" || control.type === "radio") {
+      control.checked = params.getAll(control.name).includes(control.value);
+    } else if (control.multiple) {
+      for (const option of control.options) option.selected = params.getAll(control.name).includes(option.value);
+    } else control.value = params.get(control.name) ?? "";
+  }
+  filterForm.hidden = isSavedView() || filterForm.elements.length === 0;
+}
+
+function rememberPosition() {
+  if (detail.open) return;
+  const active = document.activeElement;
+  history.replaceState({
+    ...history.state,
+    scrollY: window.scrollY,
+    seriesId: active?.dataset.seriesId ?? null,
+    saveId: active?.dataset.saveId ?? null
+  }, "");
+}
+
+async function loadResults({ focus = false, restore = null } = {}) {
   listRequest?.abort();
   listRequest = new AbortController();
   const { signal } = listRequest;
-
-  const params = new URLSearchParams([...new FormData(filterForm)].filter(([, value]) => value !== ""));
-  if (query) params.set("q", query);
-  if (page !== 1) params.set("page", page);
-  const url = new URL(location.href);
-  url.search = params;
-  history.replaceState(null, "", url);
-
-  heading.textContent = query ? `Results for “${query}”` : "Browse the catalog";
-  if (focus) heading.focus();
-  status.textContent = "Loading manga…";
-  results.replaceChildren();
+  const params = new URL(location.href).searchParams;
+  const savedView = isSavedView();
+  restoreControls(params);
+  byId("all-series").setAttribute("aria-pressed", String(!savedView));
+  byId("saved-series").setAttribute("aria-pressed", String(savedView));
+  byId("saved-note").hidden = !savedView;
+  const query = searchInput.value;
+  heading.textContent = savedView ? "Your shortlist" : query ? `Results for “${query}”` : "Browse the catalog";
+  if (focus) heading.focus({ preventScroll: true });
   pagination.hidden = true;
-
-  try {
-    const { items, total, page_size } = await fetchSeries(params, signal);
-    if (signal.aborted) return;
-    renderResults(results, items, showSeries);
-    status.textContent = total ? `${total} series` : "No series found.";
-    if (!items.length && total) status.textContent = "There are no series on this page.";
-    byId("previous-page").disabled = page <= 1;
-    byId("next-page").disabled = page * page_size >= total || page >= 1000;
-    pagination.hidden = total <= page_size && page === 1;
-  } catch (error) {
-    if (!signal.aborted) status.textContent = error.message || "The catalog is unavailable.";
+  currentItems = [];
+  results.replaceChildren();
+  if (savedView) renderSavedItems();
+  else {
+    status.textContent = "Loading manga…";
+    const apiParams = new URLSearchParams(params);
+    apiParams.delete("view");
+    apiParams.set("q", query);
+    apiParams.set("page", pageNumber(params));
+    try {
+      const { items, total, page_size } = await fetchSeries(apiParams, signal);
+      if (signal.aborted) return;
+      currentItems = items;
+      renderCurrentItems();
+      status.textContent = total ? `${total} series` : "No series found. Try a different title, creator, or description.";
+      if (!items.length && total) status.textContent = "There are no series on this page. Try Previous.";
+      const page = pageNumber(params);
+      byId("previous-page").disabled = page <= 1;
+      byId("next-page").disabled = page * page_size >= total || page >= 1000;
+      pagination.hidden = total <= page_size && page === 1;
+    } catch (error) {
+      if (signal.aborted) return;
+      status.textContent = error.message || "The catalog is unavailable.";
+    }
   }
+  if (signal.aborted) return;
+  if (restore) {
+    requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      const button = [...results.querySelectorAll("[data-series-id], [data-save-id]")].find(button =>
+        (restore.seriesId && button.dataset.seriesId === restore.seriesId) ||
+        (restore.saveId && button.dataset.saveId === restore.saveId));
+      button?.focus({ preventScroll: true });
+      window.scrollTo(0, restore.scrollY ?? 0);
+    });
+  }
+}
+
+function navigate(url) {
+  rememberPosition();
+  if (url.href !== location.href) history.pushState({ scrollY: window.scrollY }, "", url);
+  loadResults({ focus: true });
 }
 
 async function showSeries(id) {
   detailRequest?.abort();
   detailRequest = new AbortController();
   const { signal } = detailRequest;
+  detailOrigin = document.activeElement;
+  detailScroll = window.scrollY;
+  detailItem = null;
   const title = byId("detail-title");
-  const creator = byId("detail-creator");
   const description = byId("detail-description");
   const sources = byId("detail-sources");
-
   title.textContent = "Series details";
-  creator.textContent = "";
+  byId("detail-creator").textContent = "";
+  byId("detail-aliases").hidden = true;
+  byId("detail-genres").hidden = true;
   description.textContent = "Loading series…";
   sources.replaceChildren();
+  detail.insertBefore(byId("storage-status"), description);
+  detail.insertBefore(byId("saved-notice"), description);
+  syncSavedControls();
   detail.showModal();
   title.focus();
-
   try {
-    const { item } = await fetchSeries({ id }, signal);
+    const item = isSavedView()
+      ? currentItems.find(item => item.id === id)
+      : (await fetchSeries({ id }, signal)).item;
     if (signal.aborted) return;
+    if (!item) throw new Error("This series is no longer in your shortlist.");
+    detailItem = item;
     title.textContent = item.title;
-    creator.textContent = [item.creator, item.publisher, item.debut_year].filter(Boolean).join(" · ");
-    description.textContent = item.description;
-    for (const source of item.source_urls) {
+    byId("detail-creator").textContent = [item.creator, item.publisher, item.debut_year].filter(value => value != null && value !== "").join(" · ");
+    byId("detail-aliases").textContent = `Also known as: ${(item.aliases ?? []).join(" · ")}`;
+    byId("detail-aliases").hidden = !item.aliases?.length;
+    byId("detail-genres").textContent = `Genres: ${(item.genres ?? []).join(", ")}`;
+    byId("detail-genres").hidden = !item.genres?.length;
+    description.textContent = item.description || "No description available.";
+    for (const source of item.source_urls ?? []) {
       const url = URL.parse(source);
       if (!url || !["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
       const link = document.createElement("a");
       link.href = url.href;
-      link.textContent = url.hostname;
+      link.textContent = `View on ${url.hostname.replace(/^www\./, "")}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
       const row = document.createElement("li");
       row.append(link);
       sources.append(row);
     }
+    if (!sources.children.length) sources.textContent = "No source links available.";
+    syncSavedControls();
   } catch (error) {
     if (!signal.aborted) description.textContent = error.message || "Series details are unavailable.";
   }
 }
 
+byId("detail-save").addEventListener("click", () => {
+  if (detailItem) toggleSaved(detailItem);
+});
 byId("search-form").addEventListener("submit", event => {
   event.preventDefault();
-  query = searchInput.value.trim();
-  page = 1;
-  loadResults({ focus: true });
+  const url = new URL(location.href);
+  const query = searchInput.value.trim();
+  if (query) url.searchParams.set("q", query);
+  else url.searchParams.delete("q");
+  url.searchParams.delete("page");
+  url.searchParams.delete("view");
+  navigate(url);
 });
 function applyFilters(event) {
   event.preventDefault();
-  page = 1;
-  loadResults();
+  const url = new URL(location.href);
+  for (const control of filterForm.elements) {
+    if (control.name) url.searchParams.delete(control.name);
+  }
+  for (const [name, value] of new FormData(filterForm)) {
+    if (value !== "") url.searchParams.append(name, value);
+  }
+  url.searchParams.delete("page");
+  url.searchParams.delete("view");
+  navigate(url);
 }
 filterForm.addEventListener("change", applyFilters);
 filterForm.addEventListener("submit", applyFilters);
-byId("previous-page").addEventListener("click", () => {
-  page -= 1;
-  loadResults({ focus: true });
+for (const [id, offset] of [["previous-page", -1], ["next-page", 1]]) {
+  byId(id).addEventListener("click", () => {
+    const url = new URL(location.href);
+    url.searchParams.set("page", pageNumber(url.searchParams) + offset);
+    navigate(url);
+  });
+}
+for (const [id, view] of [["all-series", null], ["saved-series", "saved"]]) {
+  byId(id).addEventListener("click", () => {
+    const url = new URL(location.href);
+    if (view) url.searchParams.set("view", view);
+    else url.searchParams.delete("view");
+    navigate(url);
+  });
+}
+detail.addEventListener("close", () => {
+  detailRequest?.abort();
+  detailItem = null;
+  byId("catalog").insertBefore(byId("storage-status"), results);
+  byId("catalog").insertBefore(byId("saved-notice"), results);
+  const origin = detailOrigin?.isConnected ? detailOrigin : heading;
+  origin.focus({ preventScroll: true });
+  window.scrollTo(0, detailScroll);
 });
-byId("next-page").addEventListener("click", () => {
-  page += 1;
-  loadResults({ focus: true });
+window.addEventListener("popstate", event => {
+  const restore = event.state ?? { scrollY: 0 };
+  if (detail.open) detail.close();
+  loadResults({ restore, focus: true });
 });
-detail.addEventListener("close", () => detailRequest?.abort());
-
-loadResults();
+window.addEventListener("scroll", rememberPosition, { passive: true });
+storageMessage(saved.warning ?? "");
+syncSavedControls();
+loadResults({ restore: history.state });
