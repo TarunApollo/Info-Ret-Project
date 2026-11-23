@@ -109,12 +109,36 @@ While you change a spider, add `-s HTTPCACHE_ENABLED=1` to its crawl. Scrapy the
 
 ### How records are normalized
 
-- **Scope.** The catalog holds manga, manhwa, and other comics. Light novels, audiobooks, and art books in the publishers' lists are skipped.
+- **Scope.** The catalog targets manga, manhwa, and other comics. Spiders apply source-specific exclusions for non-comic formats. Seven Seas filters novels, audiobooks, and guides, but does not explicitly exclude art books; the current snapshot has no title explicitly labeled “Art Book.” Scope and edition grouping still need semantic review.
 - **Title and ID.** A trailing edition marker such as `(Manga)`, `(Omnibus)`, or `(v-scroll)` is dropped from the title. The ID is the title as a lowercase slug, so `Frieren: Beyond Journey’s End` becomes `frieren-beyond-journeys-end` on every crawl.
 - **Merging.** Records with the same ID are one series when their creators share a name or one of them names no creator. The merged record keeps the first source's title, creator, description, and publisher, the union of aliases and genres, the earliest debut year, and every source URL. Sources merge in the order VIZ, Seven Seas, Yen Press. If two different series share a title, the later one gets the publisher appended to its ID.
 - **Genres.** Publisher spellings map to one vocabulary in `records.py`, where `Action-Adventure` becomes `Action` and `Adventure`. Tags for format, audience, or licence, such as `Color` or `Anime Tie-in`, are dropped.
 - **Publisher.** The English-language publisher whose site lists the series.
 - **Debut year.** The year of first publication in the original language, taken only where the site states it. Seven Seas prints it in the copyright line. VIZ and Yen Press show English release dates only, so their records have `null`.
+
+### Catalog validation at integration
+
+The committed snapshot has **2,610 unique series IDs** and passes the existing `retrieval/index.mjs` contract. All records contain the nine documented fields with the expected types; all 2,646 source links are HTTPS without credentials. No duplicate IDs or duplicate NFKC/lowercase-normalized titles were found. The snapshot imported successfully into an empty Solr core; importing it again kept the count at 2,610.
+
+| Metadata | Present | Missing / unknown |
+| --- | ---: | ---: |
+| Creator | 2,601 | 9 |
+| Description | 2,609 | 1 |
+| Genres | 2,565 | 45 |
+| Publisher | 2,610 | 0 |
+| Aliases | 933 | 1,677 |
+| Debut year | 889 | 1,721 |
+
+Valid formatting is not complete metadata: the missing description is `the-devil-is-a-part-timer`, and unknown years remain `null`, not zero. Some titles retain edition, omnibus, box-set, or chapter/part labels; their bibliographic grouping has not been manually verified. Crawl freshness and every source page were not rechecked during integration.
+
+To inspect this catalog without deleting the existing sample index, use a separate Solr core and set `SOLR_URL` for both the importer and server. The combined local preview uses `http://127.0.0.1:8983/solr/panel_combined`, with the web server on port 4190:
+
+```sh
+SOLR_URL=http://127.0.0.1:8983/solr/panel_combined node retrieval/index.mjs collection/data/catalog.json
+PORT=4190 SOLR_URL=http://127.0.0.1:8983/solr/panel_combined node retrieval/dev-server.mjs
+```
+
+The core must already exist. Browser-local saved snapshots are intentionally not migrated: old sample saves can coexist with real-catalog records whose IDs differ.
 
 ## The contracts everyone builds against
 
