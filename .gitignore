@@ -5,3 +5,10 @@
 .data/
 __pycache__/
 .scrapy/
+
+# LaTeX build byproducts for the progress report
+/progress_report.aux
+/progress_report.fdb_latexmk
+/progress_report.fls
+/progress_report.log
+/progress_report.synctex.gz
