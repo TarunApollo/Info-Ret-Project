@@ -1,5 +1,5 @@
 export const solrBase = (process.env.SOLR_URL || "http://127.0.0.1:8983/solr/panel").replace(/\/+$/, "");
-export const recordFields = "id,title,aliases,creator,description,genres,publisher,debut_year,source_urls";
+export const recordFields = "id,title,aliases,creator,description,genres,publisher,source_urls";
 export const seriesIdPattern = /^[a-z0-9][a-z0-9-]{0,127}$/;
 
 export async function solrRequest(path, params = {}, body) {
@@ -34,7 +34,6 @@ export function publicRecord(doc) {
     description: doc.description ?? "",
     genres: doc.genres ?? [],
     publisher: doc.publisher ?? "",
-    debut_year: doc.debut_year ?? null,
     source_urls: doc.source_urls ?? []
   };
 }

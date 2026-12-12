@@ -9,7 +9,6 @@ const fields = [
   { name: "description", type: "text_general" },
   { name: "genres", type: "string", multiValued: true, docValues: true },
   { name: "publisher", type: "string", docValues: true },
-  { name: "debut_year", type: "pint", docValues: true },
   { name: "source_urls", type: "string", multiValued: true, indexed: false },
 ].map(field => ({ indexed: true, stored: true, multiValued: false, ...field }));
 
@@ -39,10 +38,6 @@ function normalizeRecord(record) {
       throw new Error("Sources must be HTTP(S) URLs without credentials");
     }
   }
-  const year = record.debut_year;
-  if (year != null && (!Number.isInteger(year) || year < 1000 || year > 9999)) {
-    throw new Error("debut_year must be a four-digit integer");
-  }
   return {
     id,
     title,
@@ -53,7 +48,6 @@ function normalizeRecord(record) {
     publisher: cleanText(record.publisher, "publisher"),
     genres: cleanList(record.genres, "genres"),
     source_urls: sourceUrls,
-    ...(year == null ? {} : { debut_year: year }),
   };
 }
 

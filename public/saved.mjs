@@ -10,7 +10,6 @@ function clone(item) {
     description: item.description,
     genres: [...item.genres],
     publisher: item.publisher,
-    debut_year: item.debut_year,
     source_urls: [...item.source_urls],
   };
 }
@@ -41,10 +40,6 @@ function snapshot(record) {
   }
   const id = text(record.id, "id", { required: true });
   if (!ID_PATTERN.test(id)) throw new Error("id must be a lowercase URL slug.");
-  const year = record.debut_year == null ? null : record.debut_year;
-  if (year !== null && (!Number.isInteger(year) || year < 1000 || year > 9999)) {
-    throw new Error("debut_year must be a four-digit integer.");
-  }
   const sourceUrls = list(record.source_urls, "source_urls");
   for (const source of sourceUrls) {
     let url;
@@ -65,7 +60,6 @@ function snapshot(record) {
     description: text(record.description, "description"),
     genres: list(record.genres, "genres"),
     publisher: text(record.publisher, "publisher"),
-    debut_year: year,
     source_urls: sourceUrls,
   };
 }

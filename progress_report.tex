@@ -1,0 +1,60 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=*,nosep,topsep=3pt}
+\titleformat{\section}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\newcommand{\contribution}[2]{\textbf{#1.} #2\par}
+
+\begin{document}
+\begin{center}
+  {\Large\bfseries Panel: Manga Retrieval System}\\[3pt]
+  {\normalsize Information Retrieval: Progress Report}\\[2pt]
+  {\small Tarun Deepak \enspace$\cdot$\enspace Alessandro Tognoni \enspace$\cdot$\enspace Jeffre Daniel Martinez Marroquin}\\
+  {\small 24 November 2026}
+\end{center}
+\vspace{-5pt}
+
+Panel is our manga search project. We have a working path from crawling publisher websites to searching the collected records in a browser. The work so far covers the brief's collection, search, browsing, tabular results, and highlighted snippet requirements. Recommendations and user evaluation are still to come.
+
+\section{Achievements so far}
+\begin{itemize}
+  \item \textbf{Collection from three websites:} built Scrapy spiders for VIZ Media, Seven Seas Entertainment, and Yen Press.
+  \item \textbf{Shared catalog:} combined \textbf{2,610 records} into the same eight-field structure, keeping source links. Required fields, identifiers, types, and URLs pass validation, and repeat imports do not add duplicate IDs. Some optional metadata is missing, and edition grouping still needs review. 
+  \item \textbf{Search and browsing:} connected the catalog to Apache Solr and a Node.js API. Readers can search by title or text, browse pages of results, open series details, and follow source links.
+  \item \textbf{Two simple features from the brief:} added tabular results and snippets of up to three lines with matching query terms highlighted. The site also has mobile layouts, a saved shortlist with undo, and navigation that keeps the search context. These flows have been checked with the real catalog.
+\end{itemize}
+
+\begin{center}
+  \includegraphics[width=\linewidth,height=4.6cm,keepaspectratio]{progress_report_magic.png}\\[2pt]
+  {\footnotesize Search results for ``magic'', with matching query terms highlighted.}
+\end{center}
+
+\section{Individual contributions}
+% Each contribution body contains 53 whitespace-delimited words, excluding the name.
+\contribution{Tarun Deepak}{Tarun built the search and browse interface, series details, and highlighted snippets. He added a saved shortlist with remove and undo actions, adapted the layout for mobile screens, and kept search state when opening details or changing views. He also brought the team changes together and checked the site with the collected catalog.}
+
+\contribution{Alessandro Tognoni}{Alessandro wrote Scrapy spiders for VIZ Media, Seven Seas Entertainment, and Yen Press. He added shared rules for cleaning records and merging entries while keeping their source links. This produced the catalog used by the search system. The collection code also reports missing metadata and handles titles that appear across different publisher sources.}
+
+\contribution{Jeffre Daniel Martinez Marroquin}{Jeffre built the table used to display search results. Each row shows a title, creator, genres, and publisher, so readers can compare records without opening every entry. He kept titles clickable and retained the snippet renderer within each row. His table has been integrated with the snippets and saved shortlist in the interface.}
+
+\section{Next implementations}
+\begin{itemize}
+  \item \textbf{Automatic recommendations:} we will build the complex feature together. Suggest similar titles alongside search results using genres and descriptions, and explain a short reason for the suggestions in the final report.
+  \item \textbf{Safe Search:} add content labels and a browsing mode that hides explicit sexual and other adult material from results, snippets, and recommendations. Records without reliable labels will be excluded from this mode until reviewed. 
+  \item \textbf{Other remaining work:} complete genre, publisher, and creator filters, review catalog quality, and run usability sessions with three classmates. We will then be using the reviews in the final 
+  report.
+\end{itemize}
+
+\section{AI assistance}
+{\small We used a variety of AIs like Claude Opus, Gemini Hydrogen and GPT Luna 6 to help us implement the architecture we had in mind. We then ensured to go through each relevant sections of code to make sure that they matched our expectations and were exhibiting the intended behaviour correctly. This allowed us to focus more on the UX aspect of the manga-search experience.}
+\end{document}

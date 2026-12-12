@@ -2,7 +2,7 @@ import re
 
 import scrapy
 
-from panel_collection.records import clean_text, first_year, is_novel_title, series_record, series_title
+from panel_collection.records import clean_text, is_novel_title, series_record, series_title
 
 _PROSE_FORMAT = re.compile(r"novel|audio|guide", re.IGNORECASE)
 
@@ -48,5 +48,4 @@ class SevenSeasSpider(scrapy.Spider):
                 for paragraph in content.css(".series-description .entry p")
             ),
             genres=genres,
-            debut_year=first_year(" ".join(content.css("#copyright ::text").getall())),
         )

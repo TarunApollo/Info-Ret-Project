@@ -6,7 +6,7 @@ Information Retrieval course project by Tarun, Ale, and Jeffre. See [the assignm
 
 The baseline runs from Scrapy spiders through Solr to Panel. It supports browsing, title search, and opening series details and source links. The catalog is crawled from three publisher sites: VIZ Media, Seven Seas Entertainment, and Yen Press. A merged snapshot lives in `collection/data/catalog.json`.
 
-Agree on the manga record format and the search response before building the three parts. At minimum, the interface needs a stable ID, title, creator, description, and source links. Include genre, publisher, and debut year where available for filtering.
+Agree on the manga record format and the search response before building the three parts. At minimum, the interface needs a stable ID, title, creator, description, and source links. Include genres and publisher for filtering.
 
 ### Proposed baseline work split
 
@@ -24,7 +24,7 @@ We will build four features. Each teammate owns one simple feature, and all thre
 
 | Person | Feature |
 | --- | --- |
-| Ale | **Filtering.** Let readers narrow title-search results by at least three attributes. Start with genre, publisher, and debut decade and verify coverage in the collected records. |
+| Ale | **Filtering.** Let readers narrow title-search results by at least three attributes. Start with genre, publisher, and creator and verify coverage in the collected records. |
 | Tarun | **Result snippets.** Show up to three lines from each result with matching query terms highlighted. |
 | Jeffre | **Tabular results.** Show one manga series per row with columns for title, creator, and genre. |
 
@@ -34,7 +34,7 @@ We will build four features. Each teammate owns one simple feature, and all thre
 
 ## Discovery interface
 
-Results keep the tabular view with title, creator, genres, publisher, and debut year. Each title includes a three-line highlighted excerpt when search highlighting is available, or a description excerpt otherwise. These excerpts are not guaranteed spoiler-free. On narrow screens, rows stack with visible metadata labels and a Save action.
+Results keep the tabular view with title, creator, genres, and publisher. Each title includes a three-line highlighted excerpt when search highlighting is available, or a description excerpt otherwise. These excerpts are not guaranteed spoiler-free. On narrow screens, rows stack with visible metadata labels and a Save action.
 
 - Choose **Save for later** from a result or its details. **Saved** opens your shortlist; **All manga** returns to the same catalog query, filters, and page.
 - Remove an item and choose **Undo** to restore it. Details include alternative titles, genres, the full description, and named external source links.

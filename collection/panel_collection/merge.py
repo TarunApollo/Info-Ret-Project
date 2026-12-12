@@ -14,7 +14,7 @@ from pathlib import Path
 from panel_collection.records import ID_MAX_LENGTH, slugify, unique
 
 _NAME_WORD = re.compile(r"[^\W\d_]{2,}")
-_FILTER_FIELDS = ("genres", "publisher", "debut_year")
+_FILTER_FIELDS = ("genres", "publisher", "creator")
 
 
 def creator_words(record):
@@ -36,8 +36,6 @@ def merge_into(target, record):
     for field in ("creator", "description", "publisher"):
         target[field] = target[field] or record[field]
     target["genres"] = sorted({*target["genres"], *record["genres"]})
-    years = [year for year in (target["debut_year"], record["debut_year"]) if year is not None]
-    target["debut_year"] = min(years, default=None)
     target["source_urls"] = list(dict.fromkeys([*target["source_urls"], *record["source_urls"]]))
 
 
@@ -49,6 +47,8 @@ def merge_catalog(records):
     """
     by_id = defaultdict(list)  # title slug -> [(record, creator words, source record count)]
     for record in records:
+        record = dict(record)
+        record.pop("debut_year", None)
         words = creator_words(record)
         for entry in by_id[record["id"]]:
             if same_series(entry[1], words):
@@ -57,7 +57,7 @@ def merge_catalog(records):
                 entry[2] += 1
                 break
         else:
-            by_id[record["id"]].append([dict(record), words, 1])
+            by_id[record["id"]].append([record, words, 1])
 
     catalog, merged, split = {}, [], []
     for base_id, entries in by_id.items():
@@ -97,7 +97,7 @@ def report(sources, catalog, merged, split):
     lines += [f"  {record['id']}: {record['title']} ({record['creator']})" for record in split]
 
     publishers = Counter(record["publisher"] or "(none)" for record in catalog)
-    fields = ("creator", "description", *_FILTER_FIELDS)
+    fields = ("description", *_FILTER_FIELDS)
     lines.append("\nField coverage, percent of records with a value")
     lines.append(f"  {'publisher':28}{'records':>8}" + "".join(f"{field:>13}" for field in fields))
     for name in [*sorted(publishers), None]:
@@ -108,9 +108,6 @@ def report(sources, catalog, merged, split):
     genres = Counter(genre for record in catalog for genre in record["genres"])
     lines.append(f"\nGenres: {len(genres)} distinct")
     lines.append("  " + ", ".join(f"{genre} {count}" for genre, count in genres.most_common()))
-    decades = Counter(record["debut_year"] // 10 * 10 for record in catalog if record["debut_year"] is not None)
-    lines.append("\nDebut decades")
-    lines.append("  " + ", ".join(f"{decade}s {count}" for decade, count in sorted(decades.items())))
     return "\n".join(lines)
 
 

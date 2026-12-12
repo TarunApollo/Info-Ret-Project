@@ -6,11 +6,11 @@ Help readers judge manga in results, keep a device-local shortlist, and return f
 
 ## Acceptance facts
 
-1. Results use a semantic table with Title, Creator, Genres, Publisher and Year columns, plus a shortlist action. Each title opens details. The table caption is attached.
-2. Each row shows the existing highlighted snippet when available, otherwise a plain-text description excerpt, clamped to three lines. Full description remains available in details. Missing metadata has an explicit neutral placeholder; unknown year is not zero.
+1. Results use a semantic table with Title, Creator, Genres and Publisher columns, plus a shortlist action. Each title opens details. The table caption is attached.
+2. Each row shows the existing highlighted snippet when available, otherwise a plain-text description excerpt, clamped to three lines. Full description remains available in details. Missing metadata has an explicit neutral placeholder.
 3. A Save/Remove control is available per row and in details. A Saved view shows full locally stored record snapshots without needing Solr, labels storage as device-local, and returns to the original catalog query/page/filters.
 4. Removing a saved title offers Undo. Empty shortlist is useful and clear. Reload preserves saved records. Storage errors are visible and do not falsely report persistent success. Corrupt saved data cannot break catalog browsing. No account or sync promises.
-5. Details show title, creator/publisher/year, aliases, genres, full description, shortlist action, and named external destinations. HTTP(S) links reject credentials and unsafe protocols; use 'View on [host]' rather than 'Read now'.
+5. Details show title, creator/publisher, aliases, genres, full description, shortlist action, and named external destinations. HTTP(S) links reject credentials and unsafe protocols; use 'View on [host]' rather than 'Read now'.
 6. Opening/closing details preserves results, query, filters, page, and scroll. Escape/Close restores focus to the originating title (or a safe heading if absent).
 7. Search, pagination and Saved/All transitions create useful browser history entries; Back/Forward restores controls, results and scroll without inventing filter parameters. Existing named filter controls and URL parameters remain compatible with Ale's future mountFilters implementation.
 8. Desktop and 390px mobile remain usable, keyboard-operable, and free of body-wide horizontal overflow. Table overflow is contained and keyboard reachable.

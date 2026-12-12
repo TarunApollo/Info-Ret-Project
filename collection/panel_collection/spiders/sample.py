@@ -12,7 +12,6 @@ class SampleCatalogSpider(scrapy.Spider):
 
     def parse(self, response):
         for series in response.css("article[data-id]"):
-            year = series.attrib.get("data-year")
             yield {
                 "id": series.attrib["data-id"],
                 "title": series.css("h2::text").get(),
@@ -21,6 +20,5 @@ class SampleCatalogSpider(scrapy.Spider):
                 "description": series.css(".description::text").get(),
                 "genres": series.css(".genre::text").getall(),
                 "publisher": series.css(".publisher::text").get(),
-                "debut_year": int(year) if year else None,
                 "source_urls": series.css("a.source::attr(href)").getall(),
             }

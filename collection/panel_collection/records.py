@@ -3,7 +3,6 @@
 import hashlib
 import re
 import unicodedata
-from datetime import date
 
 ID_MAX_LENGTH = 128  # retrieval/solr.mjs seriesIdPattern
 
@@ -113,14 +112,7 @@ def normalize_genres(raw_genres):
     return sorted(genres)
 
 
-def first_year(text):
-    """Earliest plausible four-digit year in a copyright line, or None."""
-    years = [int(year) for year in re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", text or "")]
-    years = [year for year in years if 1900 <= year <= date.today().year]
-    return min(years, default=None)
-
-
-def series_record(*, title, source_url, publisher, aliases=(), creators=(), description="", genres=(), debut_year=None):
+def series_record(*, title, source_url, publisher, aliases=(), creators=(), description="", genres=()):
     """One normalized series record. `title` must already be cleaned and non-empty."""
     return {
         "id": slugify(title),
@@ -130,6 +122,5 @@ def series_record(*, title, source_url, publisher, aliases=(), creators=(), desc
         "description": clean_text(description),
         "genres": normalize_genres(genres),
         "publisher": publisher,
-        "debut_year": debut_year,
         "source_urls": [source_url],
     }

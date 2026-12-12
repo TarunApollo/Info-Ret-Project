@@ -224,7 +224,7 @@ async function showSeries(id) {
     if (!item) throw new Error("This series is no longer in your shortlist.");
     detailItem = item;
     title.textContent = item.title;
-    byId("detail-creator").textContent = [item.creator, item.publisher, item.debut_year].filter(value => value != null && value !== "").join(" · ");
+    byId("detail-creator").textContent = [item.creator, item.publisher].filter(value => value != null && value !== "").join(" · ");
     byId("detail-aliases").textContent = `Also known as: ${(item.aliases ?? []).join(" · ")}`;
     byId("detail-aliases").hidden = !item.aliases?.length;
     byId("detail-genres").textContent = `Genres: ${(item.genres ?? []).join(", ")}`;

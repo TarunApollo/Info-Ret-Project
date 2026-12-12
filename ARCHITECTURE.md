@@ -103,7 +103,7 @@ python -m scrapy crawl yenpress -O ../.data/yenpress.json
 python -m panel_collection.merge -o data/catalog.json ../.data/viz.json ../.data/sevenseas.json ../.data/yenpress.json
 ```
 
-The merge prints the record count per source, the duplicate titles it merged, and how many records have a creator, description, genre, publisher, and debut year. Read that report before you commit a new `data/catalog.json`. The per-source exports in `.data/` and the local Python environment are ignored by Git.
+The merge prints the record count per source, the duplicate titles it merged, and how many records have a creator, description, genre, and publisher. Read that report before you commit a new `data/catalog.json`. The per-source exports in `.data/` and the local Python environment are ignored by Git.
 
 While you change a spider, add `-s HTTPCACHE_ENABLED=1` to its crawl. Scrapy then keeps each downloaded page in `collection/.scrapy/`, and the next run parses the stored copies without contacting the site. `python -m scrapy crawl panel_sample -O ../.data/sample.json` still exports the five hand-written fixture records for work without a network.
 
@@ -111,14 +111,13 @@ While you change a spider, add `-s HTTPCACHE_ENABLED=1` to its crawl. Scrapy the
 
 - **Scope.** The catalog targets manga, manhwa, and other comics. Spiders apply source-specific exclusions for non-comic formats. Seven Seas filters novels, audiobooks, and guides, but does not explicitly exclude art books; the current snapshot has no title explicitly labeled “Art Book.” Scope and edition grouping still need semantic review.
 - **Title and ID.** A trailing edition marker such as `(Manga)`, `(Omnibus)`, or `(v-scroll)` is dropped from the title. The ID is the title as a lowercase slug, so `Frieren: Beyond Journey’s End` becomes `frieren-beyond-journeys-end` on every crawl.
-- **Merging.** Records with the same ID are one series when their creators share a name or one of them names no creator. The merged record keeps the first source's title, creator, description, and publisher, the union of aliases and genres, the earliest debut year, and every source URL. Sources merge in the order VIZ, Seven Seas, Yen Press. If two different series share a title, the later one gets the publisher appended to its ID.
+- **Merging.** Records with the same ID are one series when their creators share a name or one of them names no creator. The merged record keeps the first source's title, creator, description, and publisher, the union of aliases and genres, and every source URL. Sources merge in the order VIZ, Seven Seas, Yen Press. If two different series share a title, the later one gets the publisher appended to its ID.
 - **Genres.** Publisher spellings map to one vocabulary in `records.py`, where `Action-Adventure` becomes `Action` and `Adventure`. Tags for format, audience, or licence, such as `Color` or `Anime Tie-in`, are dropped.
 - **Publisher.** The English-language publisher whose site lists the series.
-- **Debut year.** The year of first publication in the original language, taken only where the site states it. Seven Seas prints it in the copyright line. VIZ and Yen Press show English release dates only, so their records have `null`.
 
 ### Catalog validation at integration
 
-The committed snapshot has **2,610 unique series IDs** and passes the existing `retrieval/index.mjs` contract. All records contain the nine documented fields with the expected types; all 2,646 source links are HTTPS without credentials. No duplicate IDs or duplicate NFKC/lowercase-normalized titles were found. The snapshot imported successfully into an empty Solr core; importing it again kept the count at 2,610.
+The committed snapshot has **2,610 unique series IDs** and passes the existing `retrieval/index.mjs` contract. All records contain the eight documented fields with the expected types; all 2,646 source links are HTTPS without credentials. No duplicate IDs or duplicate NFKC/lowercase-normalized titles were found. The snapshot imported successfully into an empty Solr core; importing it again kept the count at 2,610.
 
 | Metadata | Present | Missing / unknown |
 | --- | ---: | ---: |
@@ -127,9 +126,8 @@ The committed snapshot has **2,610 unique series IDs** and passes the existing `
 | Genres | 2,565 | 45 |
 | Publisher | 2,610 | 0 |
 | Aliases | 933 | 1,677 |
-| Debut year | 889 | 1,721 |
 
-Valid formatting is not complete metadata: the missing description is `the-devil-is-a-part-timer`, and unknown years remain `null`, not zero. Some titles retain edition, omnibus, box-set, or chapter/part labels; their bibliographic grouping has not been manually verified. Crawl freshness and every source page were not rechecked during integration.
+Valid formatting is not complete metadata: the missing description is `the-devil-is-a-part-timer`. Some titles retain edition, omnibus, box-set, or chapter/part labels; their bibliographic grouping has not been manually verified. Crawl freshness and every source page were not rechecked during integration.
 
 To inspect this catalog without deleting the existing sample index, use a separate Solr core and set `SOLR_URL` for both the importer and server. The combined local preview uses `http://127.0.0.1:8983/solr/panel_combined`, with the web server on port 4190:
 
@@ -155,12 +153,11 @@ The spiders and the merge output a JSON array with one record per series. Here i
   "description": "The adventure is over but new life lessons await this young elf mage. Elf mage Frieren and her courageous fellow adventurers have defeated the Demon King and brought peace to the land. But Frieren will long outlive the rest of her former party. How will she come to understand what life means to the people around her?",
   "genres": ["Action", "Adventure", "Drama", "Fantasy"],
   "publisher": "VIZ Media",
-  "debut_year": null,
   "source_urls": ["https://www.viz.com/frieren-beyond-journeys-end"]
 }
 ```
 
-`id`, `title`, and at least one source link are required. Keep IDs stable across imports and use the same ID when merging records for the same series. Preserve all source URLs when merging. Optional text defaults to an empty string, optional arrays default to an empty array, and unknown years come back as `null`.
+`id`, `title`, and at least one source link are required. Keep IDs stable across imports and use the same ID when merging records for the same series. Preserve all source URLs when merging. Optional text defaults to an empty string and optional arrays default to an empty array.
 
 ### Search response
 
@@ -181,18 +178,18 @@ The spiders and the merge output a JSON array with one record per series. Here i
 
 ## Where each feature goes
 
-Everyone builds on the catalog in `collection/data/catalog.json`. The baseline already calls each feature module, so each person can build in their own files. The catalog provides many genres, three publishers, debut decades from the 1970s on, and full descriptions.
+Everyone builds on the catalog in `collection/data/catalog.json`. The baseline already calls each feature module, so each person can build in their own files. The catalog provides many genres, three publishers, creators, and descriptions.
 
 | Owner | Feature | Start here |
 | --- | --- | --- |
-| Ale | Filtering | Use `public/filters.mjs` for the controls and `retrieval/filters.mjs` for Solr filter queries. Try combining Fantasy, Seven Seas Entertainment, and the 2010s in the catalog. |
+| Ale | Filtering | Use `public/filters.mjs` for the controls and `retrieval/filters.mjs` for Solr filter queries. Start with genre, publisher, and creator. |
 | Tarun | Snippets and UI/UX lead | Use `retrieval/snippets.mjs` to request and read highlighting, and `public/snippets.mjs` to render it. Try searching for **magic**, which appears in multiple sample descriptions. |
 | Jeffre | Tabular results | `public/results.mjs` integrates the table from `jeffre/work`, with actionable titles, snippet/description excerpts, and shortlist controls. Narrow screens stack the same rows with metadata labels. |
 | All three | Automatic recommendations | Build the recommender together using the shared catalog. Return similar series by ID with a reason that the interface can show alongside each suggestion. |
 
 ### Feature interfaces
 
-- **Filtering.** `mountFilters(form, params)` adds named form controls and restores selections from the URL. The browser sends those values on search, browse, and page changes. `buildFilterQueries(params)` returns an array of Solr filter clauses, which the API forwards as repeated `fq` parameters. Start with the names `genre`, `publisher`, and `decade`.
+- **Filtering.** `mountFilters(form, params)` adds named form controls and restores selections from the URL. The browser sends those values on search, browse, and page changes. `buildFilterQueries(params)` returns an array of Solr filter clauses, which the API forwards as repeated `fq` parameters. Start with the names `genre`, `publisher`, and `creator`.
 - **Snippets.** `highlightParams(query)` supplies Solr highlighting options. `resultSnippet(highlighting, id)` maps the result to an array of `{ text, match }` segments for that series. The browser passes the array to `renderSnippet(segments)`, which returns an element or `null`. The default array is empty. Render the segments as text and wrap matching segments in `<mark>`.
 - **Table.** `renderResults(container, items, openSeries, { isSaved, toggleSaved } = {})` owns the markup inside the results container. `openSeries(item.id)` opens details, `isSaved(item.id)` reads shortlist state, and `toggleSaved(item)` receives the full record. The renderer calls `renderSnippet(item.snippet ?? [])`, falling back to a plain description excerpt when it returns `null`. The application owns state updates. Title buttons expose `data-series-id`; shortlist buttons expose `data-save-id` for state/focus updates.
 - **Shortlist.** `createSavedStore()` in `public/saved.mjs` exposes `items()`, `has(id)`, `toggle(item)`, `restore(item)`, and an initial `warning`. It stores public record snapshots without query-specific snippets under `panel.saved.v1` in localStorage. `toggle` returns `{ saved, item }`; `restore` re-adds the removed snapshot for Undo. Writes finish before in-memory state changes; failed writes throw and leave prior state intact. Invalid persisted entries are ignored with a warning. No server, account, or synchronization is involved.
@@ -204,4 +201,3 @@ Restart the local Node server after changing a retrieval or API module. Reload t
 ## Remaining baseline work for the submission
 
 - Repeat the browse, title-search, and details checks on the real catalog after each catalog refresh. Run the usability sessions on that version with three classmates.
-- Debut years cover the Seven Seas records only. Decide whether the decade filter treats the VIZ and Yen Press records as "unknown" or whether a fourth source should supply their original years.

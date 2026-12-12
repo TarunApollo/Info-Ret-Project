@@ -1,6 +1,6 @@
 import { renderSnippet } from "./snippets.mjs";
 
-const columns = ["Title", "Creator", "Genres", "Publisher", "Year", "Shortlist"];
+const columns = ["Title", "Creator", "Genres", "Publisher", "Shortlist"];
 const missingValue = "—";
 
 function displayValue(value) {
@@ -103,7 +103,6 @@ export function renderResults(
       cell(displayValue(item.creator), "Creator"),
       cell(displayValue(item.genres), "Genres"),
       cell(displayValue(item.publisher), "Publisher"),
-      cell(item.debut_year > 0 ? String(item.debut_year) : missingValue, "Year"),
       shortlistCell
     );
   }
