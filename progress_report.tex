@@ -24,7 +24,7 @@
 \end{center}
 \vspace{-5pt}
 
-Panel is our manga search project. We have a working path from crawling publisher websites to searching the collected records in a browser. The work so far covers the brief's collection, search, browsing, tabular results, and highlighted snippet requirements. Recommendations and user evaluation are still to come.
+Panel is our manga search project. We have a working path from crawling publisher websites to searching the collected records in a browser. The work so far covers the brief's collection, search, browsing, tabular results, and highlighted snippet requirements. Recommendations are still planned; initial usability findings appear on the next page.
 
 \section{Achievements so far}
 \begin{itemize}
@@ -51,10 +51,33 @@ Panel is our manga search project. We have a working path from crawling publishe
 \begin{itemize}
   \item \textbf{Automatic recommendations:} we will build the complex feature together. Suggest similar titles alongside search results using genres and descriptions, and explain a short reason for the suggestions in the final report.
   \item \textbf{Safe Search:} add content labels and a browsing mode that hides explicit sexual and other adult material from results, snippets, and recommendations. Records without reliable labels will be excluded from this mode until reviewed. 
-  \item \textbf{Other remaining work:} complete genre, publisher, and creator filters, review catalog quality, and run usability sessions with three classmates. We will then be using the reviews in the final 
-  report.
+  \item \textbf{Other remaining work:} complete genre, publisher, and creator filters, review catalog quality, and retest the search results with more participants.
 \end{itemize}
 
 \section{AI assistance}
 {\small We used a variety of AIs like Claude Opus, Gemini Hydrogen and GPT Luna 6 to help us implement the architecture we had in mind. We then ensured to go through each relevant sections of code to make sure that they matched our expectations and were exhibiting the intended behaviour correctly. This allowed us to focus more on the UX aspect of the manga-search experience.}
+\newpage
+\section{Moderated usability evaluation (December 2026)}
+
+Three participants (two experts and one novice in manga search) completed moderated sessions. The moderator recorded task outcomes, assistance, difficulty and confidence ratings, and observations.
+
+\medskip
+\begin{tabular}{@{}p{5.2cm}lll@{}}
+\hline
+Task & Outcome & Help & Difficulty / confidence \\
+\hline
+Find \textit{Frieren} and open details & 2 full, 1 partial & 2 none, 1 minor hint & 1 / 5 ($n=3$) \\
+Search ``magic'' and choose a series & 3 full & 1 none, 2 missing & 1 / 5 ($n=1$) \\
+Save two series, open Saved, return & 3 full & 2 none, 1 missing & 1 / 5 ($n=3$) \\
+\hline
+\end{tabular}
+\medskip
+
+Ratings are medians of recorded responses. Eight of nine attempts fully succeeded; one partially succeeded, and none failed. All three participants rated overall ease 5 out of 5. No task times were recorded, so we cannot assess speed. Missing help and rating fields were not treated as zero or as evidence of independent completion. The findings describe these sessions only.
+
+\textbf{Search results helped participants finish, but not always decide.}
+All three ``magic'' task notes flagged an issue with result presentation or text quality: plain text, highlighting, or seemingly unrelated excerpts. One participant described choosing as difficult without clearer differences between results, despite completing the task. The novice needed a minor hint on the title task; the observer noted unfamiliarity with manga concepts. One participant suggested moving Saved, but all three completed the save-and-return task.
+
+\textbf{Next iteration.}
+Prioritize query-relevant snippets and make distinguishing series details easy to scan. Then test whether participants can explain which information informed their choice. Test visual cues next; the feedback does not establish a need for any particular ranking technique. Treat novice guidance and Saved placement as lower-priority hypotheses to check in further sessions.
 \end{document}
