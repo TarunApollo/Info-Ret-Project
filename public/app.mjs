@@ -1,5 +1,6 @@
 import { renderResults } from "./results.mjs";
-import { mountFilters } from "./filters.mjs";
+import { mountFilters, updateFilters } from "./filters.mjs";
+import { renderRecommendations } from "./recommendations.mjs";
 import { createSavedStore } from "./saved.mjs";
 
 const byId = id => document.getElementById(id);
@@ -106,6 +107,31 @@ byId("undo-save").addEventListener("click", () => {
   }
 });
 
+// Suggestions next to search results are secondary: when they fail, the results stay as they are.
+async function showSimilarResults(item, signal) {
+  try {
+    const { items } = await fetchSeries({ similar: item.id }, signal);
+    if (signal.aborted || !items.length) return;
+    byId("similar-title").textContent = `More like “${item.title}”`;
+    renderRecommendations(byId("similar-list"), items, showSeries);
+    byId("similar-results").hidden = false;
+  } catch (error) {
+    if (!signal.aborted) console.warn(`Similar series are unavailable: ${error.message}`);
+  }
+}
+
+async function showDetailSimilar(id, signal) {
+  const list = byId("detail-similar-list");
+  list.textContent = "Finding similar manga…";
+  byId("detail-similar").hidden = false;
+  try {
+    const { items } = await fetchSeries({ similar: id }, signal);
+    if (!signal.aborted) renderRecommendations(list, items, showSeries);
+  } catch (error) {
+    if (!signal.aborted) list.textContent = "Similar manga are unavailable right now.";
+  }
+}
+
 async function fetchSeries(params, signal) {
   const response = await fetch(`/api/series?${new URLSearchParams(params)}`, { signal });
   const payload = await response.json();
@@ -151,6 +177,7 @@ async function loadResults({ focus = false, restore = null } = {}) {
   heading.textContent = savedView ? "Your shortlist" : query ? `Results for “${query}”` : "Browse the catalog";
   if (focus) heading.focus({ preventScroll: true });
   pagination.hidden = true;
+  byId("similar-results").hidden = true;
   currentItems = [];
   results.replaceChildren();
   if (savedView) renderSavedItems();
@@ -161,16 +188,21 @@ async function loadResults({ focus = false, restore = null } = {}) {
     apiParams.set("q", query);
     apiParams.set("page", pageNumber(params));
     try {
-      const { items, total, page_size } = await fetchSeries(apiParams, signal);
+      const { items, total, page_size, facets } = await fetchSeries(apiParams, signal);
       if (signal.aborted) return;
       currentItems = items;
       renderCurrentItems();
-      status.textContent = total ? `${total} series` : "No series found. Try a different title, creator, or description.";
+      updateFilters(filterForm, facets, params);
+      const filtered = [...filterForm.elements].some(control => control.name && control.value);
+      status.textContent = total
+        ? `${total} series`
+        : `No series found. Try a different title, creator, or description${filtered ? ", or clear the filters" : ""}.`;
       if (!items.length && total) status.textContent = "There are no series on this page. Try Previous.";
       const page = pageNumber(params);
       byId("previous-page").disabled = page <= 1;
       byId("next-page").disabled = page * page_size >= total || page >= 1000;
       pagination.hidden = total <= page_size && page === 1;
+      if (query && page === 1 && items.length) showSimilarResults(items[0], signal);
     } catch (error) {
       if (signal.aborted) return;
       status.textContent = error.message || "The catalog is unavailable.";
@@ -180,7 +212,7 @@ async function loadResults({ focus = false, restore = null } = {}) {
   if (restore) {
     requestAnimationFrame(() => {
       if (signal.aborted) return;
-      const button = [...results.querySelectorAll("[data-series-id], [data-save-id]")].find(button =>
+      const button = [...byId("catalog").querySelectorAll("[data-series-id], [data-save-id]")].find(button =>
         (restore.seriesId && button.dataset.seriesId === restore.seriesId) ||
         (restore.saveId && button.dataset.saveId === restore.saveId));
       button?.focus({ preventScroll: true });
@@ -199,8 +231,11 @@ async function showSeries(id) {
   detailRequest?.abort();
   detailRequest = new AbortController();
   const { signal } = detailRequest;
-  detailOrigin = document.activeElement;
-  detailScroll = window.scrollY;
+  // A similar series opened from the dialog replaces its content but keeps the original return point.
+  if (!detail.open) {
+    detailOrigin = document.activeElement;
+    detailScroll = window.scrollY;
+  }
   detailItem = null;
   const title = byId("detail-title");
   const description = byId("detail-description");
@@ -209,19 +244,20 @@ async function showSeries(id) {
   byId("detail-creator").textContent = "";
   byId("detail-aliases").hidden = true;
   byId("detail-genres").hidden = true;
+  byId("detail-similar").hidden = true;
+  byId("detail-similar-list").replaceChildren();
   description.textContent = "Loading series…";
   sources.replaceChildren();
   detail.insertBefore(byId("storage-status"), description);
   detail.insertBefore(byId("saved-notice"), description);
   syncSavedControls();
-  detail.showModal();
+  if (!detail.open) detail.showModal();
+  detail.scrollTop = 0;
   title.focus();
   try {
-    const item = isSavedView()
-      ? currentItems.find(item => item.id === id)
-      : (await fetchSeries({ id }, signal)).item;
+    // Saved details use the stored snapshot; similar series opened from them come from the catalog.
+    const item = (isSavedView() && currentItems.find(item => item.id === id)) || (await fetchSeries({ id }, signal)).item;
     if (signal.aborted) return;
-    if (!item) throw new Error("This series is no longer in your shortlist.");
     detailItem = item;
     title.textContent = item.title;
     byId("detail-creator").textContent = [item.creator, item.publisher].filter(value => value != null && value !== "").join(" · ");
@@ -244,6 +280,7 @@ async function showSeries(id) {
     }
     if (!sources.children.length) sources.textContent = "No source links available.";
     syncSavedControls();
+    showDetailSimilar(item.id, signal);
   } catch (error) {
     if (!signal.aborted) description.textContent = error.message || "Series details are unavailable.";
   }

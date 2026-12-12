@@ -46,6 +46,11 @@
         <button type="button" id="previous-page">Previous</button>
         <button type="button" id="next-page">Next</button>
       </nav>
+      <section id="similar-results" class="similar" aria-labelledby="similar-title" hidden>
+        <h3 id="similar-title">Similar manga</h3>
+        <p class="catalog-note">Picked by shared genres, creator, and distinctive description words. The reason appears under each title.</p>
+        <div id="similar-list"></div>
+      </section>
     </section>
   </main>
   <dialog id="series-detail" aria-labelledby="detail-title">
@@ -56,6 +61,10 @@
     <p id="detail-genres" hidden></p>
     <button type="button" id="detail-save" class="save-button" disabled>Save for later</button>
     <p id="detail-description" role="status"></p>
+    <section id="detail-similar" aria-labelledby="detail-similar-title" hidden>
+      <h3 id="detail-similar-title">Similar manga</h3>
+      <div id="detail-similar-list"></div>
+    </section>
     <h3>Explore sources</h3>
     <p class="catalog-note">External sites open in a new tab. A source link does not guarantee free chapters or availability in your region.</p>
     <ul id="detail-sources"></ul>
