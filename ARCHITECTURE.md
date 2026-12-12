@@ -44,6 +44,7 @@ Info-Ret-Project/
 │   ├── solr.mjs                       HTTP client and catalog record mapping
 │   ├── filters.mjs                    Translate filter selections to Solr queries
 │   ├── snippets.mjs                   Request highlighting and map excerpts
+│   ├── recommend.mjs                  Find similar series and explain each match
 │   └── dev-server.mjs                 Serve the frontend and API on localhost
 ├── api/series.mjs                      Search, browse, and detail handler
 ├── public/
@@ -51,6 +52,7 @@ Info-Ret-Project/
 │   ├── app.mjs                        Fetch records and handle user actions
 │   ├── filters.mjs                    Mount the filter controls
 │   ├── snippets.mjs                   Render the highlighted excerpt
+│   ├── recommendations.mjs            Render similar series with their reasons
 │   ├── saved.mjs                      Persist device-local record snapshots
 │   └── results.mjs                    Render the results table and excerpts
 ├── compose.yaml                        Run a local Solr core
@@ -163,9 +165,13 @@ The spiders and the merge output a JSON array with one record per series. Here i
 
 | Request | Response |
 | --- | --- |
-| `GET /api/series` | `{ items, total, page, page_size }` with titles in alphabetical order |
+| `GET /api/series` | `{ items, total, page, page_size, facets }` with titles in alphabetical order |
 | `GET /api/series?q=Frieren&page=1` | Same shape, ranked by relevance. Title matches receive the highest weight. |
+| `GET /api/series?q=magic&genre=Fantasy&publisher=Yen%20Press&creator=abe` | Same shape, narrowed by every given filter |
 | `GET /api/series?id=frieren-beyond-journeys-end` | `{ item }` with the full series record, or a 404 if the ID is missing from the index |
+| `GET /api/series?similar=frieren-beyond-journeys-end` | `{ items }` with up to six other series, each with a `reason` string, or a 404 if the ID is missing |
+
+`facets` lists `{ value, count }` choices for `genre` and `publisher` within the current query and the other filters, in alphabetical order.
 
 `items` contains up to 12 series per page. A successful query can return an empty array. If Solr is unavailable, the API returns 503 and the page shows a message. The server owns the Solr URL and credentials. A future Vercel deployment connects its API to a separately hosted Solr core through server-side configuration.
 
@@ -182,14 +188,15 @@ Everyone builds on the catalog in `collection/data/catalog.json`. The baseline a
 
 | Owner | Feature | Start here |
 | --- | --- | --- |
-| Ale | Filtering | Use `public/filters.mjs` for the controls and `retrieval/filters.mjs` for Solr filter queries. Start with genre, publisher, and creator. |
+| Ale | Filtering | `public/filters.mjs` mounts the genre, publisher, and creator controls; `retrieval/filters.mjs` turns them into Solr filter queries and facet counts. |
 | Tarun | Snippets and UI/UX lead | Use `retrieval/snippets.mjs` to request and read highlighting, and `public/snippets.mjs` to render it. Try searching for **magic**, which appears in multiple sample descriptions. |
 | Jeffre | Tabular results | `public/results.mjs` integrates the table from `jeffre/work`, with actionable titles, snippet/description excerpts, and shortlist controls. Narrow screens stack the same rows with metadata labels. |
-| All three | Automatic recommendations | Build the recommender together using the shared catalog. Return similar series by ID with a reason that the interface can show alongside each suggestion. |
+| All three | Automatic recommendations | `retrieval/recommend.mjs` ranks similar series; `public/recommendations.mjs` shows them under search results and in series details. |
 
 ### Feature interfaces
 
-- **Filtering.** `mountFilters(form, params)` adds named form controls and restores selections from the URL. The browser sends those values on search, browse, and page changes. `buildFilterQueries(params)` returns an array of Solr filter clauses, which the API forwards as repeated `fq` parameters. Start with the names `genre`, `publisher`, and `creator`.
+- **Filtering.** `mountFilters(form, params)` adds a `genre` select, a `publisher` select, a `creator` text field, and a Clear button. The browser sends those values on search, browse, and page changes. `buildFilterQueries(params)` returns one Solr filter clause per filter, which the API forwards as repeated `fq` parameters: genre and publisher must match exactly, and the creator words must appear as a phrase in the creator field. A value over 120 characters returns 400. The API also returns facet counts, and `updateFilters(form, facets, params)` lists each genre and publisher with its count. Each field's counts ignore that field's own selection, so you can switch genre without clearing it first.
+- **Recommendations.** `recommend(record)` is content-based and uses no reading history. It picks the source description's words by TF-IDF: word frequency in the description times `log(N / df)` over the catalog, skipping stopwords and words no other series uses. Solr then ranks other series by an OR query over the top 12 words, the source's genres (boost 1.5), and each creator name as a phrase (boost 3). Each result carries a `reason` naming what it shares: the creator, genres, and up to four of the query words that its description also contains. `renderRecommendations(container, items, openSeries)` shows them. A search shows suggestions for its top result below page 1; details show suggestions for that series, and choosing one opens it in the same dialog.
 - **Snippets.** `highlightParams(query)` supplies Solr highlighting options. `resultSnippet(highlighting, id)` maps the result to an array of `{ text, match }` segments for that series. The browser passes the array to `renderSnippet(segments)`, which returns an element or `null`. The default array is empty. Render the segments as text and wrap matching segments in `<mark>`.
 - **Table.** `renderResults(container, items, openSeries, { isSaved, toggleSaved } = {})` owns the markup inside the results container. `openSeries(item.id)` opens details, `isSaved(item.id)` reads shortlist state, and `toggleSaved(item)` receives the full record. The renderer calls `renderSnippet(item.snippet ?? [])`, falling back to a plain description excerpt when it returns `null`. The application owns state updates. Title buttons expose `data-series-id`; shortlist buttons expose `data-save-id` for state/focus updates.
 - **Shortlist.** `createSavedStore()` in `public/saved.mjs` exposes `items()`, `has(id)`, `toggle(item)`, `restore(item)`, and an initial `warning`. It stores public record snapshots without query-specific snippets under `panel.saved.v1` in localStorage. `toggle` returns `{ saved, item }`; `restore` re-adds the removed snapshot for Undo. Writes finish before in-memory state changes; failed writes throw and leave prior state intact. Invalid persisted entries are ignored with a warning. No server, account, or synchronization is involved.
