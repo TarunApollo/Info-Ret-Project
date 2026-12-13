@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import series from "../api/series.mjs";
+import recommendations from "../api/recommendations.mjs";
 
 const root = fileURLToPath(new URL("../public", import.meta.url));
 const port = Number(process.env.PORT || 4173);
@@ -18,8 +19,9 @@ const media = {
 createServer(async (request, response) => {
   try {
     const url = new URL(request.url, base);
-    if (url.pathname === "/api/series") {
-      const result = await series.fetch(new Request(url, { method: request.method }));
+    const api = { "/api/series": series, "/api/recommendations": recommendations }[url.pathname];
+    if (api) {
+      const result = await api.fetch(new Request(url, { method: request.method }));
       response.writeHead(result.status, Object.fromEntries(result.headers));
       response.end(Buffer.from(await result.arrayBuffer()));
       return;

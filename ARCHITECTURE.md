@@ -45,7 +45,10 @@ Info-Ret-Project/
 │   ├── filters.mjs                    Translate filter selections to Solr queries
 │   ├── snippets.mjs                   Request highlighting and map excerpts
 │   └── dev-server.mjs                 Serve the frontend and API on localhost
-├── api/series.mjs                      Search, browse, and detail handler
+├── api/
+│   ├── series.mjs                     Search, browse, and detail handler
+│   └── recommendations.mjs            Similar-series handler around the ranker
+├── tests/                              Node test runner suites (`node --test 'tests/*.test.mjs'`)
 ├── public/
 │   ├── index.html, styles.css, assets/ Panel theme and page structure
 │   ├── app.mjs                        Fetch records and handle user actions
@@ -166,6 +169,7 @@ The spiders and the merge output a JSON array with one record per series. Here i
 | `GET /api/series` | `{ items, total, page, page_size }` with titles in alphabetical order |
 | `GET /api/series?q=Frieren&page=1` | Same shape, ranked by relevance. Title matches receive the highest weight. |
 | `GET /api/series?id=frieren-beyond-journeys-end` | `{ item }` with the full series record, or a 404 if the ID is missing from the index |
+| `GET /api/recommendations?seed_id=frieren-beyond-journeys-end` | `{ items }` with up to three `{ id, title, reason }` suggestions, best first; an empty array if none match. 400 for a missing or invalid ID, 404 for an unknown ID, 503 if the ranker fails, 405 for other methods |
 
 `items` contains up to 12 series per page. A successful query can return an empty array. If Solr is unavailable, the API returns 503 and the page shows a message. The server owns the Solr URL and credentials. A future Vercel deployment connects its API to a separately hosted Solr core through server-side configuration.
 
