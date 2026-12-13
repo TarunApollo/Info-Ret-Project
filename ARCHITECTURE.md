@@ -46,7 +46,10 @@ Info-Ret-Project/
 │   ├── snippets.mjs                   Request highlighting and map excerpts
 │   ├── recommend.mjs                  Find similar series and explain each match
 │   └── dev-server.mjs                 Serve the frontend and API on localhost
-├── api/series.mjs                      Search, browse, and detail handler
+├── api/
+│   ├── series.mjs                     Search, browse, and detail handler
+│   └── recommendations.mjs            Similar-series handler around the ranker
+├── tests/                              Node test runner suites (`node --test 'tests/*.test.mjs'`)
 ├── public/
 │   ├── index.html, styles.css, assets/ Panel theme and page structure
 │   ├── app.mjs                        Fetch records and handle user actions
@@ -170,6 +173,7 @@ The spiders and the merge output a JSON array with one record per series. Here i
 | `GET /api/series?q=magic&genre=Fantasy&publisher=Yen%20Press&creator=abe` | Same shape, narrowed by every given filter |
 | `GET /api/series?id=frieren-beyond-journeys-end` | `{ item }` with the full series record, or a 404 if the ID is missing from the index |
 | `GET /api/series?similar=frieren-beyond-journeys-end` | `{ items }` with up to six other series, each with a `reason` string, or a 404 if the ID is missing |
+| `GET /api/recommendations?seed_id=frieren-beyond-journeys-end` | `{ items }` with up to three `{ id, title, reason }` suggestions, best first; an empty array if none match. 400 for a missing or invalid ID, 404 for an unknown ID, 503 if the ranker fails, 405 for other methods |
 
 `facets` lists `{ value, count }` choices for `genre` and `publisher` within the current query and the other filters, in alphabetical order.
 
