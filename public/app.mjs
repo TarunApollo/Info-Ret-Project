@@ -1,6 +1,5 @@
 import { renderResults } from "./results.mjs";
 import { mountFilters, updateFilters } from "./filters.mjs";
-import { renderRecommendations } from "./recommendations.mjs";
 import { createSavedStore } from "./saved.mjs";
 
 const byId = id => document.getElementById(id);
@@ -12,8 +11,23 @@ const results = byId("results");
 const pagination = byId("pagination");
 const detail = byId("series-detail");
 const saved = createSavedStore();
+const similarPanel = document.createElement("section");
+const similarHeading = document.createElement("h3");
+const similarStatus = document.createElement("p");
+const similarList = document.createElement("ul");
+similarPanel.hidden = true;
+similarPanel.className = "search-similar";
+similarPanel.setAttribute("aria-labelledby", "search-similar-title");
+similarHeading.id = "search-similar-title";
+similarHeading.tabIndex = -1;
+similarStatus.setAttribute("role", "status");
+similarPanel.append(similarHeading, similarStatus, similarList);
+results.before(similarPanel);
+let searchSimilarRequest;
+
 let listRequest;
 let detailRequest;
+let recommendationRequest;
 let currentItems = [];
 let detailItem;
 let detailOrigin;
@@ -52,10 +66,11 @@ function syncSavedControls() {
   byId("detail-save").setAttribute("aria-pressed", String(active));
 }
 
-function renderCurrentItems() {
+function renderCurrentItems(findSimilar) {
   renderResults(results, currentItems, showSeries, {
     isSaved: id => saved.has(id),
-    toggleSaved
+    toggleSaved,
+    findSimilar
   });
   syncSavedControls();
 }
@@ -107,31 +122,6 @@ byId("undo-save").addEventListener("click", () => {
   }
 });
 
-// Suggestions next to search results are secondary: when they fail, the results stay as they are.
-async function showSimilarResults(item, signal) {
-  try {
-    const { items } = await fetchSeries({ similar: item.id }, signal);
-    if (signal.aborted || !items.length) return;
-    byId("similar-title").textContent = `More like “${item.title}”`;
-    renderRecommendations(byId("similar-list"), items, showSeries);
-    byId("similar-results").hidden = false;
-  } catch (error) {
-    if (!signal.aborted) console.warn(`Similar series are unavailable: ${error.message}`);
-  }
-}
-
-async function showDetailSimilar(id, signal) {
-  const list = byId("detail-similar-list");
-  list.textContent = "Finding similar manga…";
-  byId("detail-similar").hidden = false;
-  try {
-    const { items } = await fetchSeries({ similar: id }, signal);
-    if (!signal.aborted) renderRecommendations(list, items, showSeries);
-  } catch (error) {
-    if (!signal.aborted) list.textContent = "Similar manga are unavailable right now.";
-  }
-}
-
 async function fetchSeries(params, signal) {
   const response = await fetch(`/api/series?${new URLSearchParams(params)}`, { signal });
   const payload = await response.json();
@@ -163,7 +153,46 @@ function rememberPosition() {
   }, "");
 }
 
+function normalizedTitle(text) {
+  return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+}
+
+async function showSearchSimilar(seed, focus = false) {
+  searchSimilarRequest?.abort();
+  searchSimilarRequest = new AbortController();
+  const { signal } = searchSimilarRequest;
+  similarHeading.textContent = `Similar to ${seed.title}`;
+  similarList.replaceChildren();
+  similarPanel.hidden = false;
+  similarStatus.textContent = "Finding similar titles…";
+  if (focus) similarHeading.focus();
+  try {
+    const response = await fetch(`/api/recommendations?${new URLSearchParams({ seed_id: seed.id })}`, { signal });
+    if (!response.ok) throw new Error("Recommendations unavailable");
+    const { items } = await response.json();
+    if (signal.aborted) return;
+    for (const item of items) {
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "result-title";
+      button.textContent = item.title;
+      button.addEventListener("click", () => showSeries(item.id));
+      const reason = document.createElement("p");
+      reason.className = "catalog-note";
+      reason.textContent = item.reason;
+      row.append(button, reason);
+      similarList.append(row);
+    }
+    similarStatus.textContent = items.length ? "" : "No similar titles found.";
+  } catch {
+    if (!signal.aborted) similarStatus.textContent = "Similar titles are unavailable.";
+  }
+}
+
 async function loadResults({ focus = false, restore = null } = {}) {
+  searchSimilarRequest?.abort();
+  similarPanel.hidden = true;
   listRequest?.abort();
   listRequest = new AbortController();
   const { signal } = listRequest;
@@ -177,7 +206,6 @@ async function loadResults({ focus = false, restore = null } = {}) {
   heading.textContent = savedView ? "Your shortlist" : query ? `Results for “${query}”` : "Browse the catalog";
   if (focus) heading.focus({ preventScroll: true });
   pagination.hidden = true;
-  byId("similar-results").hidden = true;
   currentItems = [];
   results.replaceChildren();
   if (savedView) renderSavedItems();
@@ -191,7 +219,11 @@ async function loadResults({ focus = false, restore = null } = {}) {
       const { items, total, page_size, facets } = await fetchSeries(apiParams, signal);
       if (signal.aborted) return;
       currentItems = items;
-      renderCurrentItems();
+      const normalizedQuery = normalizedTitle(query);
+      const recommend = normalizedQuery && pageNumber(params) === 1;
+      const exact = recommend ? items.filter(item => normalizedTitle(item.title) === normalizedQuery) : [];
+      renderCurrentItems(recommend && exact.length !== 1 ? item => showSearchSimilar(item, true) : undefined);
+      if (exact.length === 1) showSearchSimilar(exact[0]);
       updateFilters(filterForm, facets, params);
       const filtered = [...filterForm.elements].some(control => control.name && control.value);
       status.textContent = total
@@ -202,7 +234,6 @@ async function loadResults({ focus = false, restore = null } = {}) {
       byId("previous-page").disabled = page <= 1;
       byId("next-page").disabled = page * page_size >= total || page >= 1000;
       pagination.hidden = total <= page_size && page === 1;
-      if (query && page === 1 && items.length) showSimilarResults(items[0], signal);
     } catch (error) {
       if (signal.aborted) return;
       status.textContent = error.message || "The catalog is unavailable.";
@@ -228,14 +259,17 @@ function navigate(url) {
 }
 
 async function showSeries(id) {
-  detailRequest?.abort();
-  detailRequest = new AbortController();
-  const { signal } = detailRequest;
-  // A similar series opened from the dialog replaces its content but keeps the original return point.
   if (!detail.open) {
     detailOrigin = document.activeElement;
     detailScroll = window.scrollY;
   }
+  recommendationRequest?.abort();
+  recommendationRequest = null;
+  byId("recommendations-list").replaceChildren();
+  byId("recommendations-status").textContent = "";
+  detailRequest?.abort();
+  detailRequest = new AbortController();
+  const { signal } = detailRequest;
   detailItem = null;
   const title = byId("detail-title");
   const description = byId("detail-description");
@@ -244,8 +278,7 @@ async function showSeries(id) {
   byId("detail-creator").textContent = "";
   byId("detail-aliases").hidden = true;
   byId("detail-genres").hidden = true;
-  byId("detail-similar").hidden = true;
-  byId("detail-similar-list").replaceChildren();
+  byId("detail-recommendations").hidden = isSavedView();
   description.textContent = "Loading series…";
   sources.replaceChildren();
   detail.insertBefore(byId("storage-status"), description);
@@ -280,9 +313,43 @@ async function showSeries(id) {
     }
     if (!sources.children.length) sources.textContent = "No source links available.";
     syncSavedControls();
-    showDetailSimilar(item.id, signal);
+    if (!isSavedView()) loadRecommendations(item);
   } catch (error) {
     if (!signal.aborted) description.textContent = error.message || "Series details are unavailable.";
+  }
+}
+
+async function loadRecommendations(seed) {
+  const controller = new AbortController();
+  recommendationRequest = controller;
+  const { signal } = controller;
+  const message = byId("recommendations-status");
+  message.textContent = "Finding similar titles…";
+  try {
+    const response = await fetch(`/api/recommendations?seed_id=${encodeURIComponent(seed.id)}`, { signal });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error ?? "Recommendations are unavailable.");
+    if (signal.aborted || detailItem?.id !== seed.id) return;
+    const list = byId("recommendations-list");
+    list.replaceChildren();
+    for (const item of payload.items.slice(0, 3)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "recommendation-title";
+      button.textContent = item.title;
+      button.addEventListener("click", () => showSeries(item.id));
+      const reason = document.createElement("p");
+      reason.className = "recommendation-reason";
+      reason.textContent = item.reason;
+      const row = document.createElement("li");
+      row.append(button, reason);
+      list.append(row);
+    }
+    message.textContent = payload.items.length ? "" : "No similar titles found.";
+  } catch (error) {
+    if (!signal.aborted && detailItem?.id === seed.id) {
+      message.textContent = error.message || "Similar titles are unavailable.";
+    }
   }
 }
 
@@ -331,6 +398,8 @@ for (const [id, view] of [["all-series", null], ["saved-series", "saved"]]) {
 }
 detail.addEventListener("close", () => {
   detailRequest?.abort();
+  recommendationRequest?.abort();
+  recommendationRequest = null;
   detailItem = null;
   byId("catalog").insertBefore(byId("storage-status"), results);
   byId("catalog").insertBefore(byId("saved-notice"), results);

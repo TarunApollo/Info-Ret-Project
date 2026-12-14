@@ -37,7 +37,7 @@ We will build four features. Each teammate owns one simple feature, and all thre
 Results keep the tabular view with title, creator, genres, and publisher. Each title includes a three-line highlighted excerpt when search highlighting is available, or a description excerpt otherwise. These excerpts are not guaranteed spoiler-free. On narrow screens, rows stack with visible metadata labels and a Save action.
 
 - Narrow any search or browse by **Genre**, **Publisher**, and **Creator**. Each genre and publisher choice shows how many series match. Filters stay in the URL, so Back/Forward and shared links keep them.
-- A search shows **More like** its top result below the table. Series details list **Similar manga**. Each suggestion states why it was picked: same creator, shared genres, or distinctive words both descriptions use.
+- An exact-title search shows **Similar to** that title on the first page. For broader searches, use **Find similar** on a result. Catalog details also show **Similar titles**. Suggestions explain shared genres or distinctive description words.
 - Choose **Save for later** from a result or its details. **Saved** opens your shortlist; **All manga** returns to the same catalog query, filters, and page.
 - Remove an item and choose **Undo** to restore it. Details include alternative titles, genres, the full description, and named external source links.
 - The shortlist is saved only in this browser on this device and site origin. It stores record snapshots, not live catalog updates; clearing browser data removes it. There are no accounts or cross-device sync.

@@ -34,7 +34,7 @@ export function renderResults(
   container,
   items,
   openSeries,
-  { isSaved = () => false, toggleSaved = () => {} } = {}
+  { isSaved = () => false, toggleSaved = () => {}, findSimilar } = {}
 ) {
   if (!items.length) {
     container.replaceChildren();
@@ -83,6 +83,14 @@ export function renderResults(
 
     const snippet = renderSnippet(item.snippet ?? []);
     titleCell.append(snippet || descriptionExcerpt(item.description));
+    if (findSimilar) {
+      const similar = document.createElement("button");
+      similar.type = "button";
+      similar.textContent = "Find similar";
+      similar.setAttribute("aria-label", `Find titles similar to ${title}`);
+      similar.addEventListener("click", () => findSimilar(item));
+      titleCell.append(similar);
+    }
 
     const saved = Boolean(isSaved(item.id));
     const saveButton = document.createElement("button");

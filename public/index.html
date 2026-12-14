@@ -46,28 +46,29 @@
         <button type="button" id="previous-page">Previous</button>
         <button type="button" id="next-page">Next</button>
       </nav>
-      <section id="similar-results" class="similar" aria-labelledby="similar-title" hidden>
-        <h3 id="similar-title">Similar manga</h3>
-        <p class="catalog-note">Picked by shared genres, creator, and distinctive description words. The reason appears under each title.</p>
-        <div id="similar-list"></div>
-      </section>
     </section>
   </main>
   <dialog id="series-detail" aria-labelledby="detail-title">
-    <form method="dialog"><button type="submit">Close</button></form>
-    <h2 id="detail-title" tabindex="-1">Series details</h2>
-    <p id="detail-creator"></p>
-    <p id="detail-aliases" hidden></p>
-    <p id="detail-genres" hidden></p>
-    <button type="button" id="detail-save" class="save-button" disabled>Save for later</button>
+    <form method="dialog" class="detail-close"><button type="submit">Close</button></form>
+    <header class="detail-header">
+      <p class="detail-eyebrow">Manga details</p>
+      <h2 id="detail-title" tabindex="-1">Series details</h2>
+      <p id="detail-creator"></p>
+      <p id="detail-aliases" hidden></p>
+      <p id="detail-genres" hidden></p>
+      <button type="button" id="detail-save" class="save-button" disabled>Save for later</button>
+    </header>
     <p id="detail-description" role="status"></p>
-    <section id="detail-similar" aria-labelledby="detail-similar-title" hidden>
-      <h3 id="detail-similar-title">Similar manga</h3>
-      <div id="detail-similar-list"></div>
+    <section id="detail-recommendations" class="detail-panel detail-panel--recommendations" aria-labelledby="recommendations-title">
+      <h3 id="recommendations-title">Similar titles</h3>
+      <p id="recommendations-status" role="status" aria-live="polite"></p>
+      <ul id="recommendations-list"></ul>
     </section>
-    <h3>Explore sources</h3>
-    <p class="catalog-note">External sites open in a new tab. A source link does not guarantee free chapters or availability in your region.</p>
-    <ul id="detail-sources"></ul>
+    <section class="detail-panel detail-panel--sources" aria-labelledby="sources-title">
+      <h3 id="sources-title">Explore sources</h3>
+      <p class="catalog-note detail-source-note">External sites open in a new tab. A source link does not guarantee free chapters or availability in your region.</p>
+      <ul id="detail-sources"></ul>
+    </section>
   </dialog>
 </body>
 </html>

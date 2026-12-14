@@ -44,7 +44,9 @@ Info-Ret-Project/
 │   ├── solr.mjs                       HTTP client and catalog record mapping
 │   ├── filters.mjs                    Translate filter selections to Solr queries
 │   ├── snippets.mjs                   Request highlighting and map excerpts
-│   ├── recommend.mjs                  Find similar series and explain each match
+│   ├── recommend.mjs                  Serve the earlier similar-series API
+│   ├── recommendations.mjs            Rank similar series for a seed and explain each
+│   ├── compare-recommendations.mjs    Print hybrid and genre-only suggestions side by side
 │   └── dev-server.mjs                 Serve the frontend and API on localhost
 ├── api/
 │   ├── series.mjs                     Search, browse, and detail handler
@@ -55,7 +57,6 @@ Info-Ret-Project/
 │   ├── app.mjs                        Fetch records and handle user actions
 │   ├── filters.mjs                    Mount the filter controls
 │   ├── snippets.mjs                   Render the highlighted excerpt
-│   ├── recommendations.mjs            Render similar series with their reasons
 │   ├── saved.mjs                      Persist device-local record snapshots
 │   └── results.mjs                    Render the results table and excerpts
 ├── compose.yaml                        Run a local Solr core
@@ -195,7 +196,7 @@ Everyone builds on the catalog in `collection/data/catalog.json`. The baseline a
 | Ale | Filtering | `public/filters.mjs` mounts the genre, publisher, and creator controls; `retrieval/filters.mjs` turns them into Solr filter queries and facet counts. |
 | Tarun | Snippets and UI/UX lead | Use `retrieval/snippets.mjs` to request and read highlighting, and `public/snippets.mjs` to render it. Try searching for **magic**, which appears in multiple sample descriptions. |
 | Jeffre | Tabular results | `public/results.mjs` integrates the table from `jeffre/work`, with actionable titles, snippet/description excerpts, and shortlist controls. Narrow screens stack the same rows with metadata labels. |
-| All three | Automatic recommendations | `retrieval/recommend.mjs` ranks similar series; `public/recommendations.mjs` shows them under search results and in series details. |
+| All three | Automatic recommendations | `retrieval/recommendations.mjs` ranks similar series; `public/app.mjs` displays them alongside search results and in series details. |
 
 ### Feature interfaces
 
@@ -206,6 +207,7 @@ Everyone builds on the catalog in `collection/data/catalog.json`. The baseline a
 - **Shortlist.** `createSavedStore()` in `public/saved.mjs` exposes `items()`, `has(id)`, `toggle(item)`, `restore(item)`, and an initial `warning`. It stores public record snapshots without query-specific snippets under `panel.saved.v1` in localStorage. `toggle` returns `{ saved, item }`; `restore` re-adds the removed snapshot for Undo. Writes finish before in-memory state changes; failed writes throw and leave prior state intact. Invalid persisted entries are ignored with a warning. No server, account, or synchronization is involved.
 - **Browser state.** `public/app.mjs` owns URL/history, named filter control restoration, and scroll/focus restoration. `view=saved` selects the local shortlist while retaining catalog query/filter/page parameters; it is stripped before API requests. The shortlist shows snapshots without Solr requests. Catalog details still fetch by ID; saved details use the stored snapshot. This does not cache the site for offline loading.
 - **Details and sources.** Details show aliases, genres, full description, and shortlist controls. Source links permit HTTP(S) without credentials, open with `noopener noreferrer`, and use `View on [host]` labels. Do not infer language, completion, free access, or regional availability from a source URL.
+- **Recommendations.** `recommendSeries(seedId)` in `retrieval/recommendations.mjs` resolves to `null` for an unknown seed, `[]` when nothing shares a genre or a description match, or up to three `{ id, title, reason }` objects, best first. It rejects when Solr fails. It ranks a Solr MoreLikeThis pool on `description` by shared genres and description terms, and falls back to exact shared genres. Each reason names only the shared genres and description terms that ranked the suggestion. `tests/recommendations-ranking.test.mjs` runs against the Solr core at `SOLR_URL` and skips when it is unreachable. See [the ranking evaluation](retrieval/recommendations-evaluation.md) for the method and a comparison with genres alone.
 
 Restart the local Node server after changing a retrieval or API module. Reload the page after changing browser code.
 
