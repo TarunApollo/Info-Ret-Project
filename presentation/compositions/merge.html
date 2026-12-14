@@ -1,0 +1,318 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #mg-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #mg-narr {
+      left: 36px;
+      top: 30px;
+      z-index: 5;
+    }
+    #mg-gate {
+      position: absolute;
+      left: 850px;
+      top: 140px;
+      width: 120px;
+      height: 320px;
+      border-left: 16px solid var(--ink);
+      border-right: 16px solid var(--ink);
+      transform-origin: 50% 100%;
+    }
+    .mg-big {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: var(--paper);
+      border: 6px solid var(--ink);
+      padding: 22px 24px;
+      z-index: 3;
+    }
+    #mg-messy {
+      width: 520px;
+      height: 262px;
+    }
+    #mg-clean {
+      width: 560px;
+      height: 300px;
+    }
+    .mg-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 48px;
+    }
+    .mg-title i {
+      display: block;
+      width: 230px;
+      height: 30px;
+      background: var(--ink);
+    }
+    .mg-title b,
+    .mg-x {
+      position: relative;
+      font: 600 40px/1 var(--body);
+      white-space: nowrap;
+    }
+    .mg-x::after {
+      content: "";
+      position: absolute;
+      left: -6px;
+      right: -6px;
+      top: 50%;
+      height: 6px;
+      margin-top: -3px;
+      background: var(--ink);
+      transform: scaleX(var(--strike, 0));
+      transform-origin: 0 50%;
+    }
+    .mg-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .mg-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 26px;
+      margin-top: 20px;
+    }
+    .mg-fields span {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .mg-fields span::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      background: var(--ink);
+    }
+    .mg-fields span::after {
+      content: "";
+      flex: 1;
+      height: 9px;
+      background: var(--ink);
+      opacity: 0.8;
+    }
+    .mg-small {
+      position: absolute;
+      width: 150px;
+      height: 92px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      padding: 12px;
+    }
+    .mg-small::before {
+      content: "";
+      display: block;
+      height: 14px;
+      width: 70%;
+      background: var(--ink);
+    }
+    .mg-small::after {
+      content: "";
+      display: block;
+      height: 8px;
+      width: 88%;
+      margin-top: 12px;
+      background: var(--ink);
+    }
+    .mg-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+    }
+    /* duplicates */
+    .mg-dup {
+      position: absolute;
+      top: 150px;
+      width: 400px;
+      height: 196px;
+      background: var(--paper);
+      border: 6px solid var(--ink);
+      padding: 22px 24px;
+    }
+    .mg-dup .t,
+    #mg-one .t {
+      font: 700 44px/1.05 var(--display);
+      letter-spacing: -0.035em;
+    }
+    .mg-dup .src {
+      margin-top: 16px;
+      font: 600 40px/1 var(--body);
+    }
+    #mg-one {
+      position: absolute;
+      left: 140px;
+      top: 130px;
+      width: 590px;
+      height: 236px;
+      background: var(--paper);
+      border: 6px solid var(--ink);
+      padding: 22px 26px;
+    }
+    #mg-one .links {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    #mg-dup-narr {
+      position: absolute;
+      left: 34px;
+      top: 26px;
+      font: 700 48px/1 var(--display);
+      letter-spacing: -0.035em;
+    }
+    #mg-35 {
+      position: absolute;
+      left: 34px;
+      bottom: 40px;
+      font: 600 40px/1 var(--body);
+    }
+    /* the number */
+    #mg-flood {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform-origin: 50% 100%;
+    }
+    #mg-focus {
+      transform-origin: 470px 200px;
+    }
+    #mg-num {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 70px;
+      text-align: center;
+      font: 700 250px/1 var(--display);
+      letter-spacing: -0.05em;
+      color: var(--accent);
+    }
+    #mg-num-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 330px;
+      text-align: center;
+      font: 700 58px/1 var(--display);
+      letter-spacing: -0.035em;
+      color: var(--paper);
+    }
+    #mg-num-label span {
+      background: var(--ink);
+      padding: 4px 18px 10px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="merge" data-width="1920" data-height="1080">
+    <div id="mg-stage">
+      <div class="pnl" id="mg-t" data-poly="56,56 1864,56 1864,540 56,540">
+        <div class="pnl-in">
+          <div class="mg-small" style="left: 60px; top: 140px" data-rot="-9" data-anim="messy"></div>
+          <div class="mg-small" style="left: 520px; top: 120px" data-rot="7" data-anim="messy"></div>
+          <div class="mg-small" style="left: 90px; top: 360px" data-rot="5" data-anim="messy"></div>
+          <div class="mg-small" style="left: 600px; top: 372px" data-rot="-6" data-anim="messy"></div>
+          <div class="mg-small" style="left: 1660px; top: 120px" data-anim="clean"></div>
+          <div class="mg-small" style="left: 1660px; top: 230px" data-anim="clean"></div>
+          <div class="mg-small" style="left: 1660px; top: 340px" data-anim="clean"></div>
+          <div id="mg-gate" class="tone-lite"></div>
+
+          <div id="mg-messy" class="mg-big">
+            <div class="mg-title"><i></i><b class="mg-x" id="mg-x1">(Omnibus)</b></div>
+            <div class="mg-tags">
+              <span class="tag">Action-Adventure</span>
+              <span class="tag mg-x" id="mg-x2">Anime Tie-in</span>
+            </div>
+          </div>
+          <div id="mg-clean" class="mg-big">
+            <div class="mg-title"><i></i></div>
+            <div class="mg-tags"><span class="tag">Action</span><span class="tag">Adventure</span></div>
+            <div class="mg-fields"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div id="mg-narr" class="narr">Every record cleaned into one shape</div>
+        </div>
+      </div>
+
+      <div class="pnl" id="mg-bl" data-poly="56,566 960,566 900,1024 56,1024">
+        <div class="pnl-in">
+          <div id="mg-dup-narr">Same series, two sites</div>
+          <div class="mg-dup" id="mg-d1" style="left: 40px">
+            <div class="t">Fullmetal Alchemist</div>
+            <div class="src">VIZ Media</div>
+          </div>
+          <div class="mg-dup" id="mg-d2" style="left: 460px">
+            <div class="t">Fullmetal Alchemist</div>
+            <div class="src">Yen Press</div>
+          </div>
+          <div id="mg-one">
+            <div class="t">Fullmetal Alchemist</div>
+            <div class="links"><span class="tag">viz.com</span><span class="tag">yenpress.com</span></div>
+          </div>
+          <div id="mg-35">35 titles merged like this</div>
+          <div class="mg-veil tone-lite" id="mg-veil-bl"></div>
+        </div>
+      </div>
+
+      <div class="pnl" id="mg-br" data-poly="986,566 1864,566 1864,1024 926,1024">
+        <div class="pnl-in">
+          <div id="mg-flood"></div>
+          <svg id="mg-focus" class="focus on-black" width="938" height="458" data-focus="470,200,90,230,900,29"></svg>
+          <div id="mg-num">2,610</div>
+          <div id="mg-num-label"><span>series, one card each</span></div>
+          <div class="mg-veil tone-lite" id="mg-veil-br"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("mg-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#mg-t", "#mg-bl", "#mg-br"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.1 }, 0);
+      tl.fromTo(".mg-veil", { opacity: 0 }, { opacity: 0.55, duration: 0.3, ease: "none" }, 0.35);
+      tl.fromTo("#mg-narr", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 0.2);
+
+      // f1: a messy record goes through the gate and comes out in the shared shape.
+      tl.fromTo("#mg-gate", { scaleY: 0 }, { scaleY: 1, duration: 0.4, ease: "expo.out" }, 0.35);
+      const rot = (i, el) => Number(el.dataset.rot);
+      tl.fromTo('[data-anim="messy"]', { opacity: 0, scale: 0.4, rotation: rot }, { opacity: 1, scale: 1, rotation: rot, duration: 0.3, ease: "back.out(2)", stagger: 0.05 }, 0.4);
+      tl.fromTo("#mg-messy", { x: 150, y: 170, rotation: -5, opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 0.5);
+      tl.fromTo("#mg-x1", { "--strike": 0 }, { "--strike": 1, duration: 0.2, ease: "power2.out" }, 0.95);
+      tl.fromTo("#mg-x2", { "--strike": 0 }, { "--strike": 1, duration: 0.2, ease: "power2.out" }, 1.1);
+      tl.to("#mg-messy", { x: 640, rotation: 0, duration: 0.45, ease: "power3.in" }, 1.35);
+      tl.to("#mg-messy", { opacity: 0, duration: 0.08, ease: "none" }, 1.74);
+      tl.fromTo("#mg-clean", { x: 760, y: 150, opacity: 0 }, { x: 1060, opacity: 1, duration: 0.55, ease: "expo.out" }, 1.76);
+      tl.fromTo('[data-anim="clean"]', { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out", stagger: 0.07 }, 1.9);
+
+      // f2: two publisher records of one series fuse into a single card with both links.
+      tl.to("#mg-veil-bl", { opacity: 0, duration: 0.25, ease: "none" }, 2.7);
+      tl.fromTo("#mg-dup-narr", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.4, ease: "power3.out" }, 2.75);
+      tl.fromTo("#mg-d1", { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "expo.out" }, 2.8);
+      tl.fromTo("#mg-d2", { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "expo.out" }, 2.85);
+      tl.to("#mg-d1", { x: 160, duration: 0.35, ease: "power3.in" }, 3.3);
+      tl.to("#mg-d2", { x: -260, duration: 0.35, ease: "power3.in" }, 3.3);
+      tl.to(["#mg-d1", "#mg-d2"], { opacity: 0, duration: 0.06, ease: "none" }, 3.64);
+      tl.fromTo("#mg-one", { scale: 1.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.8)" }, 3.64);
+      tl.fromTo("#mg-35", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" }, 3.95);
+
+      // f3: the catalogue lands.
+      tl.to("#mg-veil-br", { opacity: 0, duration: 0.2, ease: "none" }, 4.3);
+      tl.fromTo("#mg-flood", { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: "power3.out" }, 4.3);
+      tl.fromTo("#mg-focus", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 4.5);
+      tl.fromTo("#mg-num", { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 4.6);
+      tl.fromTo("#mg-num-label", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 4.95);
+      window.__timelines["merge"] = tl;
+    })();
+  </script>
+</template>

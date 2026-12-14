@@ -1,0 +1,277 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #wd-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #wd-card {
+      position: absolute;
+      left: 40px;
+      top: 170px;
+      width: 690px;
+      border: 6px solid var(--ink);
+      background: var(--paper);
+      padding: 26px 30px 30px;
+    }
+    #wd-card h3 {
+      font: 700 52px/1.02 var(--display);
+      letter-spacing: -0.04em;
+    }
+    #wd-card p {
+      margin-top: 20px;
+      font: 400 40px/1.32 var(--body);
+    }
+    .kw {
+      font-weight: 700;
+      background-image: linear-gradient(var(--ink), var(--ink));
+      background-repeat: no-repeat;
+      background-position: 0 92%;
+      background-size: var(--hl, 0%) 6px;
+    }
+    #wd-veil {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      z-index: 3;
+    }
+    #wd-search {
+      position: absolute;
+      left: 40px;
+      top: 40px;
+      width: 560px;
+      height: 104px;
+      border: 6px solid var(--ink);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 0 26px;
+      z-index: 4;
+    }
+    #wd-search svg {
+      width: 54px;
+      height: 54px;
+      flex: none;
+    }
+    #wd-q {
+      font: 700 64px/1 var(--display);
+      letter-spacing: -0.04em;
+    }
+    #wd-q span {
+      display: inline-block;
+    }
+    #wd-narr2 {
+      left: 40px;
+      top: 770px;
+      width: 690px;
+      z-index: 4;
+    }
+    #wd-narr {
+      left: 70px;
+      top: 66px;
+    }
+    #wd-cab {
+      position: absolute;
+      left: 70px;
+      top: 200px;
+      display: grid;
+      grid-template-columns: repeat(4, 220px);
+      grid-auto-rows: 150px;
+      gap: 12px;
+    }
+    .wd-dr {
+      position: relative;
+      border: 5px solid var(--ink);
+      background: var(--paper);
+    }
+    .wd-dr .fill {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+    .wd-dr .plate {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 18px;
+      height: 62px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      font: 600 40px/54px var(--body);
+      text-align: center;
+    }
+    .wd-dr .pull {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      width: 70px;
+      height: 18px;
+      margin-left: -35px;
+      background: var(--ink);
+      border-radius: 9px;
+    }
+    #wd-magic {
+      z-index: 2;
+    }
+    #wd-magic .front {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      opacity: 0;
+    }
+    .wd-fly {
+      position: absolute;
+      z-index: 6;
+    }
+    .wd-mini {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 120px;
+      height: 76px;
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      z-index: 5;
+    }
+    .wd-mini::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      width: 70%;
+      height: 12px;
+      background: var(--ink);
+    }
+    #wd-142 {
+      position: absolute;
+      left: 1380px;
+      top: 920px;
+      font: 700 64px/1 var(--display);
+      letter-spacing: -0.04em;
+      background: var(--paper);
+      border: 6px solid var(--ink);
+      padding: 10px 22px 14px;
+      z-index: 6;
+    }
+    #wd-142 b {
+      color: var(--ink);
+      background: var(--accent);
+      padding: 0 8px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="words" data-width="1920" data-height="1080">
+    <div id="wd-stage">
+      <div class="pnl" id="wd-l" data-poly="56,56 820,56 800,1024 56,1024">
+        <div class="pnl-in">
+          <div id="wd-card">
+            <h3>Frieren: Beyond Journey’s End</h3>
+            <p>
+              The adventure is over but new life lessons await this young <span class="kw">elf</span> <span class="kw">mage</span>. Elf mage Frieren and her
+              courageous fellow adventurers have defeated the Demon <span class="kw">King</span> and brought <span class="kw">peace</span> to the
+              <span class="kw">land</span>.
+            </p>
+          </div>
+          <div id="wd-veil" class="tone"></div>
+          <div id="wd-search">
+            <svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="none" stroke="#141318" stroke-width="7" /><line x1="34" y1="34" x2="50" y2="50" stroke="#141318" stroke-width="8" stroke-linecap="round" /></svg>
+            <div id="wd-q"><span>m</span><span>a</span><span>g</span><span>i</span><span>c</span></div>
+          </div>
+          <div id="wd-narr2" class="narr black">A search opens one drawer, not 2,610 cards</div>
+        </div>
+      </div>
+
+      <div class="pnl" id="wd-r" data-poly="846,56 1864,56 1864,1024 826,1024">
+        <div class="pnl-in">
+          <div id="wd-narr" class="narr">Every word gets an address</div>
+          <div id="wd-cab">
+            <div class="wd-dr"><div class="plate">battle</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">dragon</div><div class="pull"></div></div>
+            <div class="wd-dr" id="wd-elf"><div class="fill tone-lite"></div><div class="plate">elf</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">ghost</div><div class="pull"></div></div>
+            <div class="wd-dr" id="wd-king"><div class="fill tone-lite"></div><div class="plate">king</div><div class="pull"></div></div>
+            <div class="wd-dr" id="wd-land"><div class="fill tone-lite"></div><div class="plate">land</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">love</div><div class="pull"></div></div>
+            <div class="wd-dr" id="wd-mage"><div class="fill tone-lite"></div><div class="plate">mage</div><div class="pull"></div></div>
+            <div class="wd-dr" id="wd-magic"><div class="front"></div><div class="plate">magic</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">ninja</div><div class="pull"></div></div>
+            <div class="wd-dr" id="wd-peace"><div class="fill tone-lite"></div><div class="plate">peace</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">pirate</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">school</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">spy</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">sword</div><div class="pull"></div></div>
+            <div class="wd-dr"><div class="plate">witch</div><div class="pull"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frieren's words, flying to their drawers (page coordinates of each drawer centre). -->
+      <span class="tag wd-fly" data-to="elf" style="left: 1470px; top: 331px">elf</span>
+      <span class="tag wd-fly" data-to="mage" style="left: 1702px; top: 493px">mage</span>
+      <span class="tag wd-fly" data-to="king" style="left: 1006px; top: 493px">King</span>
+      <span class="tag wd-fly" data-to="peace" style="left: 1470px; top: 655px">peace</span>
+      <span class="tag wd-fly" data-to="land" style="left: 1238px; top: 493px">land</span>
+
+      <div class="wd-mini" id="wd-m1"></div>
+      <div class="wd-mini" id="wd-m2"></div>
+      <div class="wd-mini" id="wd-m3"></div>
+      <div class="wd-mini" id="wd-m4"></div>
+      <div class="wd-mini" id="wd-m5"></div>
+      <div id="wd-142"><b>142</b> series</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("wd-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#wd-l", "#wd-r"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.12 }, 0);
+      tl.fromTo("#wd-card", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.55, ease: "power3.out" }, 0.3);
+      tl.fromTo("#wd-narr", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 0.25);
+      tl.fromTo(".wd-dr", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(1.8)", stagger: 0.03 }, 0.45);
+      tl.fromTo(".kw", { "--hl": "0%" }, { "--hl": "100%", duration: 0.18, ease: "power2.out", stagger: 0.08 }, 1.15);
+
+      // Each marked word flies from the description into its drawer; the drawer gets filed.
+      const order = ["elf", "mage", "King", "peace", "land"];
+      const fly = Array.from(document.querySelectorAll(".wd-fly"));
+      fly.forEach((el, i) => {
+        const cx = parseFloat(el.style.left);
+        const cy = parseFloat(el.style.top);
+        const sx = 690;
+        const sy = 420 + i * 70;
+        const t0 = 1.5 + i * 0.13;
+        tl.fromTo(el, { xPercent: -50, yPercent: -50, x: sx - cx, y: sy - cy, scale: 0.6, opacity: 0 }, { xPercent: -50, yPercent: -50, x: sx - cx, y: sy - cy, scale: 1, opacity: 1, duration: 0.12, ease: "none" }, t0);
+        tl.to(el, { x: 0, y: 0, duration: 0.45, ease: "power3.inOut" }, t0 + 0.12);
+        tl.fromTo("#wd-" + el.dataset.to + " .fill", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, t0 + 0.5);
+        tl.to(el, { scale: 0.5, opacity: 0, duration: 0.15, ease: "power2.in" }, t0 + 0.55);
+      });
+
+      // f2: one lookup opens one drawer.
+      tl.fromTo("#wd-veil", { opacity: 0 }, { opacity: 0.5, duration: 0.3, ease: "none" }, 2.85);
+      tl.fromTo("#wd-search", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.3, ease: "power3.out" }, 2.85);
+      tl.fromTo("#wd-q span", { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none", stagger: 0.06 }, 3.0);
+      tl.fromTo("#wd-magic", { scale: 1, y: 0 }, { scale: 1.16, y: 14, duration: 0.3, ease: "back.out(2)", immediateRender: false }, 3.4);
+      tl.fromTo("#wd-magic .front", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 3.4);
+      const fan = [
+        [960, 945, -14],
+        [1050, 960, -6],
+        [1140, 966, 2],
+        [1230, 960, 9],
+        [1310, 945, 15],
+      ];
+      fan.forEach(([x, y, r], i) => {
+        tl.fromTo("#wd-m" + (i + 1), { x: 946, y: 620, rotation: 0, opacity: 0, scale: 0.4 }, { x: x - 60, y: y - 38, rotation: r, opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 3.62 + i * 0.05);
+      });
+      tl.fromTo("#wd-142", { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.8)" }, 3.95);
+      tl.fromTo("#wd-narr2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power3.out" }, 3.9);
+      window.__timelines["words"] = tl;
+    })();
+  </script>
+</template>

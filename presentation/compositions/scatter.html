@@ -1,0 +1,227 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #sc-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #sc-narr {
+      left: 56px;
+      top: 56px;
+    }
+    .sc-head {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 96px;
+      background: var(--ink);
+      color: var(--paper);
+      font: 700 52px/96px var(--display);
+      letter-spacing: -0.035em;
+      padding-left: 34px;
+      transform-origin: 50% 0;
+    }
+    /* VIZ: a release calendar */
+    #sc-cal {
+      position: absolute;
+      left: 36px;
+      top: 136px;
+      display: grid;
+      grid-template-columns: repeat(7, 64px);
+      grid-auto-rows: 92px;
+      gap: 10px;
+    }
+    .sc-day {
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      position: relative;
+    }
+    .sc-day i {
+      position: absolute;
+      left: 9px;
+      right: 9px;
+      top: 12px;
+      bottom: 10px;
+      border: 3px solid var(--ink);
+    }
+    #sc-frieren i {
+      background: var(--accent);
+    }
+    #sc-viz-tone {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 170px;
+    }
+    /* Seven Seas: an alphabetical list */
+    #sc-list {
+      position: absolute;
+      left: 40px;
+      top: 132px;
+      right: 30px;
+    }
+    .sc-row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      height: 104px;
+      border-bottom: 4px solid var(--ink);
+    }
+    .sc-row b {
+      font: 700 64px/1 var(--display);
+      width: 56px;
+    }
+    .sc-row .bars {
+      flex: 1;
+    }
+    .sc-row .bars span {
+      display: block;
+      height: 12px;
+      background: var(--ink);
+      margin: 12px 0;
+      transform-origin: 0 50%;
+    }
+    /* Yen Press: paged cover grid */
+    #sc-grid {
+      position: absolute;
+      left: 52px;
+      top: 134px;
+      display: grid;
+      grid-template-columns: repeat(3, 150px);
+      grid-auto-rows: 180px;
+      gap: 22px;
+    }
+    .sc-cover {
+      border: 5px solid var(--ink);
+      background-color: var(--paper);
+      position: relative;
+      overflow: hidden;
+    }
+    .sc-cover::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46px;
+      border-top: 5px solid var(--ink);
+      background: var(--paper);
+    }
+    #sc-pages {
+      position: absolute;
+      left: 52px;
+      top: 750px;
+      font: 700 48px/1 var(--display);
+      letter-spacing: 0.08em;
+    }
+    .sc-dim {
+      position: absolute;
+      inset: 96px 0 0 0;
+      opacity: 0;
+    }
+    #sc-ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: visible;
+    }
+    #sc-ring circle {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 9;
+    }
+    #sc-where {
+      left: 112px;
+      top: 770px;
+      font-size: 46px;
+    }
+    .sc-dim {
+      z-index: 2;
+    }
+    #sc-frieren {
+      z-index: 3;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scatter" data-width="1920" data-height="1080">
+    <div id="sc-stage">
+      <div class="pnl" id="sc-p1" data-poly="56,200 640,200 610,1024 56,1024">
+        <div class="pnl-in">
+          <div class="sc-head">VIZ Media</div>
+          <div id="sc-cal">
+            <div class="sc-day"></div><div class="sc-day"><i></i></div><div class="sc-day"></div><div class="sc-day"><i class="tone-lite"></i></div><div class="sc-day"></div><div class="sc-day"><i></i></div><div class="sc-day"></div>
+            <div class="sc-day"><i class="tone-lite"></i></div><div class="sc-day"></div><div class="sc-day"><i></i></div><div class="sc-day"></div><div class="sc-day"><i class="tone-lite"></i></div><div class="sc-day"></div><div class="sc-day"><i></i></div>
+            <div class="sc-day"></div><div class="sc-day"><i></i></div><div class="sc-day"><i class="tone-lite"></i></div><div class="sc-day"></div><div class="sc-day" id="sc-frieren"><i></i></div><div class="sc-day"></div><div class="sc-day"><i class="tone-lite"></i></div>
+            <div class="sc-day"><i></i></div><div class="sc-day"></div><div class="sc-day"></div><div class="sc-day"><i class="tone-lite"></i></div><div class="sc-day"></div><div class="sc-day"><i></i></div><div class="sc-day"></div>
+            <div class="sc-day"></div><div class="sc-day"><i class="tone-lite"></i></div><div class="sc-day"><i></i></div><div class="sc-day"></div><div class="sc-day"><i></i></div><div class="sc-day"></div><div class="sc-day"></div>
+          </div>
+          <div id="sc-viz-tone" class="tone"></div>
+          <div class="sc-dim tone"></div>
+        </div>
+      </div>
+
+      <div class="pnl" id="sc-p2" data-poly="666,200 1250,200 1280,1024 636,1024">
+        <div class="pnl-in">
+          <div class="sc-head">Seven Seas</div>
+          <div id="sc-list">
+            <div class="sc-row"><b>A</b><div class="bars"><span style="width: 92%"></span><span style="width: 64%"></span></div></div>
+            <div class="sc-row"><b>B</b><div class="bars"><span style="width: 74%"></span><span style="width: 88%"></span></div></div>
+            <div class="sc-row"><b>C</b><div class="bars"><span style="width: 58%"></span><span style="width: 80%"></span></div></div>
+            <div class="sc-row"><b>D</b><div class="bars"><span style="width: 86%"></span><span style="width: 52%"></span></div></div>
+            <div class="sc-row"><b>E</b><div class="bars"><span style="width: 70%"></span><span style="width: 94%"></span></div></div>
+            <div class="sc-row"><b>F</b><div class="bars"><span style="width: 62%"></span><span style="width: 76%"></span></div></div>
+          </div>
+          <div class="sc-dim tone"></div>
+        </div>
+      </div>
+
+      <div class="pnl" id="sc-p3" data-poly="1276,200 1864,200 1864,1024 1306,1024">
+        <div class="pnl-in">
+          <div class="sc-head">Yen Press</div>
+          <div id="sc-grid">
+            <div class="sc-cover tone"></div><div class="sc-cover"></div><div class="sc-cover tone-lite"></div>
+            <div class="sc-cover"></div><div class="sc-cover tone-lite"></div><div class="sc-cover tone"></div>
+            <div class="sc-cover tone-lite"></div><div class="sc-cover tone"></div><div class="sc-cover"></div>
+          </div>
+          <div id="sc-pages">‹ 1 2 3 … ›</div>
+          <div class="sc-dim tone"></div>
+        </div>
+      </div>
+
+      <svg id="sc-ring" width="1920" height="1080" aria-hidden="true">
+        <circle cx="420" cy="586" r="86" pathLength="1" stroke-dasharray="1" />
+      </svg>
+      <div id="sc-where" class="narr">Frieren is in here.<br />Somewhere.</div>
+      <div id="sc-narr" class="narr">Scattered across three publisher sites</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("sc-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#sc-p1", "#sc-p2", "#sc-p3"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.1 }, 0);
+      tl.fromTo(".sc-head", { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: "power3.out", stagger: 0.1 }, 0.3);
+      tl.fromTo("#sc-narr", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 0.2);
+      tl.fromTo(".sc-day", { scale: 0 }, { scale: 1, duration: 0.25, ease: "back.out(2)", stagger: { each: 0.012, from: "start" } }, 0.55);
+      tl.fromTo("#sc-viz-tone", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 1.2);
+      tl.fromTo(".sc-row b", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none", stagger: 0.06 }, 0.6);
+      tl.fromTo(".sc-row .bars span", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "expo.out", stagger: 0.03 }, 0.65);
+      tl.fromTo(".sc-cover", { y: -700 }, { y: 0, duration: 0.45, ease: "back.out(1.1)", stagger: 0.06 }, 0.7);
+      tl.fromTo("#sc-pages", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" }, 1.5);
+      // f2: everything else falls into shade, Frieren's cover is circled.
+      tl.fromTo(".sc-dim", { opacity: 0 }, { opacity: 0.5, duration: 0.35, ease: "power1.out" }, 2.0);
+      tl.fromTo("#sc-ring circle", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" }, 2.15);
+      tl.fromTo("#sc-where", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power3.out" }, 2.4);
+      window.__timelines["scatter"] = tl;
+    })();
+  </script>
+</template>

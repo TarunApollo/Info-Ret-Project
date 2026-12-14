@@ -1,0 +1,263 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #cr-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #cr-narr {
+      left: 40px;
+      top: 40px;
+      z-index: 4;
+    }
+    .cr-sheet {
+      position: absolute;
+      top: 250px;
+      width: 300px;
+      height: 296px;
+      border: 5px solid var(--ink);
+      background: var(--paper);
+    }
+    .cr-sheet .hd {
+      height: 64px;
+      background: var(--ink);
+      color: var(--paper);
+      font: 700 40px/64px var(--display);
+      letter-spacing: -0.03em;
+      padding-left: 18px;
+      white-space: nowrap;
+    }
+    .cr-sheet .bd {
+      padding: 22px 20px;
+    }
+    .cr-sheet .bd span {
+      display: block;
+      height: 12px;
+      background: var(--ink);
+      margin-bottom: 18px;
+    }
+    #cr-trail {
+      position: absolute;
+      left: 40px;
+      top: 188px;
+      width: 1320px;
+      height: 0;
+      border-top: 5px dashed var(--ink);
+    }
+    #cr-spider {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 120px;
+      height: 100px;
+      overflow: visible;
+      z-index: 3;
+    }
+    #cr-spider .leg {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .cr-card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 250px;
+      height: 128px;
+      border: 5px solid var(--ink);
+      background: var(--paper);
+      padding: 14px 16px;
+      z-index: 2;
+    }
+    .cr-card b {
+      display: block;
+      height: 22px;
+      width: 70%;
+      background: var(--ink);
+    }
+    .cr-card span {
+      display: block;
+      height: 10px;
+      background: var(--ink);
+      margin-top: 14px;
+      width: 88%;
+    }
+    .cr-card span + span {
+      width: 60%;
+    }
+    #cr-count {
+      position: absolute;
+      left: 70px;
+      top: 70px;
+      font: 700 230px/0.9 var(--display);
+      letter-spacing: -0.05em;
+      color: var(--paper);
+      white-space: nowrap;
+    }
+    #cr-count-label {
+      position: absolute;
+      left: 80px;
+      top: 290px;
+      font: 700 60px/1 var(--display);
+      letter-spacing: -0.035em;
+      color: var(--paper);
+    }
+    #cr-hour {
+      position: absolute;
+      left: 60px;
+      top: 54px;
+      width: 190px;
+      height: 280px;
+      overflow: visible;
+    }
+    #cr-hour .frame {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 7;
+      stroke-linejoin: round;
+    }
+    #cr-hour .sand {
+      fill: url(#cr-dots);
+    }
+    #cr-polite {
+      position: absolute;
+      left: 290px;
+      top: 92px;
+      width: 470px;
+      font: 700 52px/1.08 var(--display);
+      letter-spacing: -0.035em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="crawl" data-width="1920" data-height="1080">
+    <div id="cr-stage">
+      <div class="pnl" id="cr-top" data-poly="56,56 1864,56 1864,600 56,640">
+        <div class="pnl-in">
+          <div id="cr-trail"></div>
+          <div class="cr-sheet" style="left: 120px"><div class="hd">VIZ Media</div><div class="bd"><span style="width: 90%"></span><span style="width: 70%"></span><span style="width: 84%"></span><span style="width: 52%"></span></div></div>
+          <div class="cr-sheet" style="left: 500px"><div class="hd">Seven Seas</div><div class="bd"><span style="width: 76%"></span><span style="width: 92%"></span><span style="width: 60%"></span><span style="width: 80%"></span></div></div>
+          <div class="cr-sheet" style="left: 880px"><div class="hd">Yen Press</div><div class="bd"><span style="width: 84%"></span><span style="width: 58%"></span><span style="width: 90%"></span><span style="width: 66%"></span></div></div>
+
+          <div class="cr-card" id="cr-c1"><b></b><span></span><span></span></div>
+          <div class="cr-card" id="cr-c2"><b></b><span></span><span></span></div>
+          <div class="cr-card" id="cr-c3"><b></b><span></span><span></span></div>
+          <div class="cr-card" id="cr-c4"><b></b><span></span><span></span></div>
+          <div class="cr-card" id="cr-c5"><b></b><span></span><span></span></div>
+          <div class="cr-card" id="cr-c6"><b></b><span></span><span></span></div>
+
+          <svg id="cr-spider" viewBox="-60 -50 120 100" aria-hidden="true">
+            <g id="cr-legs-a">
+              <polyline class="leg" points="-14,-6 -40,-30 -54,-6" />
+              <polyline class="leg" points="-14,4 -44,-4 -58,22" />
+              <polyline class="leg" points="14,-6 40,-30 54,-6" />
+              <polyline class="leg" points="14,4 44,-4 58,22" />
+            </g>
+            <g id="cr-legs-b">
+              <polyline class="leg" points="-12,-12 -32,-42 -48,-28" />
+              <polyline class="leg" points="-12,10 -36,18 -46,42" />
+              <polyline class="leg" points="12,-12 32,-42 48,-28" />
+              <polyline class="leg" points="12,10 36,18 46,42" />
+            </g>
+            <ellipse cx="0" cy="8" rx="24" ry="22" fill="#141318" />
+            <circle cx="0" cy="-20" r="14" fill="#141318" />
+            <circle cx="-5" cy="-23" r="3.5" fill="#fff8f1" />
+            <circle cx="5" cy="-23" r="3.5" fill="#fff8f1" />
+          </svg>
+          <div id="cr-narr" class="narr">Crawlers read every series page</div>
+        </div>
+      </div>
+
+      <div class="pnl black" id="cr-bl" data-poly="56,666 1040,644 1010,1024 56,1024">
+        <div class="pnl-in">
+          <div id="cr-count">≈0</div>
+          <div id="cr-count-label">pages read</div>
+        </div>
+      </div>
+
+      <div class="pnl" id="cr-br" data-poly="1066,643 1864,626 1864,1024 1036,1024">
+        <div class="pnl-in">
+          <svg id="cr-hour" viewBox="0 0 190 280" aria-hidden="true">
+            <defs>
+              <pattern id="cr-dots" width="9" height="9" patternUnits="userSpaceOnUse">
+                <circle cx="4.5" cy="4.5" r="2.4" fill="#141318" />
+              </pattern>
+            </defs>
+            <polygon id="cr-sand-top" class="sand" points="30,30 160,30 95,132" />
+            <polygon id="cr-sand-bot" class="sand" points="30,250 160,250 95,170" />
+            <path class="frame" d="M14 10 H176 M14 270 H176 M30 10 C30 90 88 110 88 140 C88 170 30 190 30 270 M160 10 C160 90 102 110 102 140 C102 170 160 190 160 270" />
+          </svg>
+          <div id="cr-polite">One page at a time, by each site’s rules</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("cr-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#cr-top", "#cr-bl", "#cr-br"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.1 }, 0);
+      tl.fromTo("#cr-narr", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 0.2);
+      tl.fromTo(".cr-sheet", { y: 420 }, { y: 0, duration: 0.5, ease: "expo.out", stagger: 0.1 }, 0.25);
+
+      // The spider walks the thread, dips into each site, and pulls out record cards.
+      const spider = "#cr-spider";
+      const sx = (x) => x - 60; // centre the 120px svg on x
+      tl.fromTo(spider, { x: sx(40), y: 140, scale: 0 }, { scale: 1, duration: 0.25, ease: "back.out(2)" }, 0.65);
+      tl.fromTo("#cr-trail", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 2.45, ease: "none" }, 0.8);
+      const stops = [270, 650, 1030];
+      let t = 0.8;
+      let prevX = 40;
+      stops.forEach((x, i) => {
+        tl.to(spider, { x: sx(x), duration: 0.4 * ((x - prevX) / 380), ease: "none" }, t);
+        t += 0.4 * ((x - prevX) / 380);
+        tl.to(spider, { y: 230, duration: 0.14, ease: "power2.in" }, t);
+        tl.to(spider, { y: 140, duration: 0.16, ease: "power2.out" }, t + 0.16);
+        [0, 1].forEach((k) => {
+          const n = i * 2 + k + 1;
+          const slot = n - 1;
+          tl.fromTo(
+            "#cr-c" + n,
+            { x: x - 125, y: 330, scale: 0.3, rotation: -8 + k * 16, opacity: 0 },
+            { x: 1430 + slot * 10, y: 360 - slot * 34, scale: 1, rotation: -3 + (slot % 3) * 3, opacity: 1, duration: 0.55, ease: "power3.out" },
+            t + 0.12 + k * 0.1,
+          );
+        });
+        t += 0.32;
+        prevX = x;
+      });
+      tl.to(spider, { x: sx(1320), duration: 0.3, ease: "power1.in" }, t);
+      const walkEnd = t + 0.3;
+      tl.fromTo("#cr-legs-a", { rotation: -9, svgOrigin: "0 0" }, { rotation: 9, duration: 0.09, ease: "none", repeat: Math.round((walkEnd - 0.8) / 0.09) - 1, yoyo: true }, 0.8);
+      tl.fromTo("#cr-legs-b", { rotation: 9, svgOrigin: "0 0" }, { rotation: -9, duration: 0.09, ease: "none", repeat: Math.round((walkEnd - 0.8) / 0.09) - 1, yoyo: true }, 0.8);
+
+      // Counter and hourglass run with the crawl.
+      const count = document.getElementById("cr-count");
+      const n = { v: 0 };
+      tl.fromTo(
+        n,
+        { v: 0 },
+        {
+          v: 5300,
+          duration: walkEnd - 0.8,
+          ease: "power1.inOut",
+          onUpdate: () => (count.textContent = "≈" + (Math.round(n.v / 10) * 10).toLocaleString("en-US")),
+        },
+        0.8,
+      );
+      tl.fromTo("#cr-count-label", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0.7);
+      tl.fromTo("#cr-sand-top", { scaleY: 1, svgOrigin: "95 132" }, { scaleY: 0.15, duration: walkEnd - 0.8, ease: "none" }, 0.8);
+      tl.fromTo("#cr-sand-bot", { scaleY: 0, svgOrigin: "95 250" }, { scaleY: 1, duration: walkEnd - 0.8, ease: "none" }, 0.8);
+      tl.fromTo("#cr-polite", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0.9);
+      window.__timelines["crawl"] = tl;
+    })();
+  </script>
+</template>

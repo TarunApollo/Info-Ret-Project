@@ -1,0 +1,222 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #an-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #an-flood {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform-origin: 0 50%;
+    }
+    #an-dots {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 300px;
+      -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+      mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+      opacity: 0.22;
+    }
+    #an-logo {
+      position: absolute;
+      left: 84px;
+      top: 80px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    #an-icon {
+      width: 96px;
+      height: 96px;
+    }
+    #an-word {
+      font: 700 150px/0.9 var(--display);
+      letter-spacing: -0.07em;
+      color: var(--paper);
+    }
+    #an-word .dot {
+      color: var(--accent);
+    }
+    #an-thanks {
+      position: absolute;
+      left: 80px;
+      top: 330px;
+      font: 700 200px/0.9 var(--display);
+      letter-spacing: -0.055em;
+      color: var(--paper);
+      white-space: nowrap;
+    }
+    #an-thanks span {
+      display: inline-block;
+    }
+    #an-q {
+      position: absolute;
+      left: 88px;
+      top: 560px;
+      font: 700 80px/1 var(--display);
+      letter-spacing: -0.04em;
+      color: var(--paper);
+    }
+    #an-team {
+      position: absolute;
+      left: 90px;
+      bottom: 92px;
+      color: var(--paper);
+    }
+    #an-names {
+      font: 700 52px/1.1 var(--display);
+      letter-spacing: -0.03em;
+    }
+    #an-course {
+      margin-top: 12px;
+      font: 600 40px/1.1 var(--body);
+      color: #d9cfd6;
+    }
+    #an-shelf-tone {
+      position: absolute;
+      inset: 0 0 120px 0;
+    }
+    #an-shelf {
+      position: absolute;
+      left: 30px;
+      right: -20px;
+      top: 402px;
+      height: 14px;
+      background: var(--ink);
+    }
+    .an-spine {
+      position: absolute;
+      bottom: 62px;
+      border: 5px solid var(--ink);
+      background-color: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .an-spine::before,
+    .an-spine::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--ink);
+    }
+    .an-spine::before {
+      top: 18px;
+    }
+    .an-spine::after {
+      bottom: 18px;
+    }
+    .an-spine b {
+      writing-mode: vertical-rl;
+      text-align: center;
+      font: 700 40px/1 var(--display);
+      letter-spacing: 0.02em;
+    }
+    #an-bc {
+      background: var(--accent);
+    }
+    #an-focus {
+      transform-origin: 390px 200px;
+    }
+    #an-bubble {
+      left: 110px;
+      top: 50px;
+      width: 560px;
+      height: 270px;
+      transform-origin: 40px 360px;
+    }
+    #an-why {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 30px;
+      font: 600 40px/1.2 var(--body);
+      text-align: center;
+      background: var(--paper);
+      border: 5px solid var(--ink);
+      padding: 12px 16px 14px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="answer" data-width="1920" data-height="1080">
+    <div id="an-stage">
+      <div class="pnl" id="an-a" data-poly="56,56 1170,56 1110,1024 56,1024">
+        <div class="pnl-in">
+          <div id="an-flood"></div>
+          <div id="an-dots" class="tone-paper"></div>
+          <div id="an-logo">
+            <svg id="an-icon" viewBox="0 0 150 150" aria-hidden="true">
+              <rect width="150" height="150" rx="38" fill="#ff906f" />
+              <path d="M34 44 L72 54 L72 112 L34 102 Z M116 44 L78 54 L78 112 L116 102 Z" fill="none" stroke="#141318" stroke-width="8" stroke-linejoin="round" />
+            </svg>
+            <div id="an-word">panel<span class="dot">.</span></div>
+          </div>
+          <div id="an-thanks"><span>Thank</span> <span>you!</span></div>
+          <div id="an-q">Questions?</div>
+          <div id="an-team">
+            <div id="an-names">Tarun · Alessandro · Jeffre</div>
+            <div id="an-course">Information Retrieval · final project</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pnl" id="an-b" data-poly="1196,56 1864,56 1864,520 1167,520">
+        <div class="pnl-in">
+          <div id="an-shelf-tone" class="tone-lite"></div>
+          <div class="an-spine tone" style="left: 70px; width: 58px; height: 250px"></div>
+          <div class="an-spine" style="left: 132px; width: 70px; height: 300px"></div>
+          <div class="an-spine" id="an-fr" style="left: 206px; width: 82px; height: 318px"><b>FRIEREN</b></div>
+          <div class="an-spine tone" style="left: 292px; width: 52px; height: 270px"></div>
+          <div class="an-spine" style="left: 348px; width: 64px; height: 232px"></div>
+          <div class="an-spine" id="an-bc" style="left: 416px; width: 100px; height: 320px"><b>BLACK<br />CLOVER</b></div>
+          <div class="an-spine tone" style="left: 520px; width: 60px; height: 286px"></div>
+          <div class="an-spine" style="left: 584px; width: 56px; height: 244px"></div>
+          <div id="an-shelf"></div>
+        </div>
+      </div>
+
+      <div class="pnl" id="an-c" data-poly="1166,546 1864,546 1864,1024 1136,1024">
+        <div class="pnl-in">
+          <svg id="an-focus" class="focus" width="728" height="478" data-focus="390,200,96,240,900,41"></svg>
+          <div id="an-bubble" class="bubble hot" data-w="560" data-h="270" data-tail="-60,330">
+            <div class="say">Try<br />Black Clover!</div>
+          </div>
+          <div id="an-why">Shares 3 genres; both mention “mage” and “King”</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("an-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#an-a", "#an-b", "#an-c"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.1 }, 0);
+      tl.fromTo("#an-flood", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 0.12);
+      tl.fromTo("#an-dots", { opacity: 0 }, { opacity: 0.22, duration: 0.4, ease: "none" }, 0.5);
+      tl.fromTo("#an-shelf-tone", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power2.out" }, 0.3);
+      tl.fromTo(".an-spine", { y: -460 }, { y: 0, duration: 0.45, ease: "back.out(1.2)", stagger: 0.04 }, 0.4);
+      tl.fromTo("#an-bc", { y: 0 }, { y: -50, duration: 0.35, ease: "power3.out", immediateRender: false }, 1.2);
+      tl.fromTo("#an-focus", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 1.1);
+      tl.fromTo("#an-bubble", { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.7)" }, 1.35);
+      tl.fromTo("#an-why", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power3.out" }, 1.6);
+      tl.fromTo("#an-logo", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0.5);
+      tl.fromTo("#an-thanks span", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: "expo.out", stagger: 0.12 }, 0.75);
+      tl.fromTo("#an-q", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 1.9);
+      tl.fromTo("#an-team", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 2.0);
+      window.__timelines["answer"] = tl;
+    })();
+  </script>
+</template>

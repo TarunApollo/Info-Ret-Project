@@ -1,0 +1,237 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #rc-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #rc-flood {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform-origin: 0 50%;
+    }
+    #rc-seed {
+      position: absolute;
+      left: 44px;
+      top: 34px;
+      font: 700 66px/1 var(--display);
+      letter-spacing: -0.045em;
+      color: var(--paper);
+      white-space: nowrap;
+    }
+    #rc-genres {
+      position: absolute;
+      left: 44px;
+      top: 140px;
+      display: flex;
+      gap: 12px;
+    }
+    .rc-word {
+      position: absolute;
+      top: 196px;
+      text-align: center;
+      background: var(--accent);
+      border-color: var(--paper);
+      z-index: 6;
+    }
+    .rc-head {
+      left: 34px;
+      top: 30px;
+    }
+    .rc-item {
+      position: absolute;
+      left: 40px;
+    }
+    .rc-item .t {
+      font: 700 46px/1 var(--display);
+      letter-spacing: -0.035em;
+      white-space: nowrap;
+    }
+    .rc-sq {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font: 600 40px/1 var(--body);
+    }
+    .rc-sq i {
+      width: 28px;
+      height: 28px;
+      background: var(--ink);
+    }
+    .rc-sq em {
+      font-style: normal;
+      margin-left: 14px;
+    }
+    .rc-chips {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .rc-chips .tag {
+      text-align: center;
+      background: var(--accent);
+    }
+    #rc-stamp {
+      position: absolute;
+      left: 250px;
+      top: 535px;
+      border: 9px solid var(--ink);
+      background: var(--paper);
+      padding: 8px 24px 14px;
+      font: 700 58px/1 var(--display);
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      z-index: 3;
+    }
+    .rc-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+    }
+    #rc-threads {
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: visible;
+      z-index: 5;
+      pointer-events: none;
+    }
+    #rc-threads path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-dasharray: 1;
+    }
+    #rc-bubble {
+      left: 300px;
+      top: 470px;
+      width: 600px;
+      height: 360px;
+      z-index: 7;
+      transform-origin: 100% 0;
+    }
+    #rc-bubble .say {
+      width: 420px;
+      font: 600 40px/1.18 var(--body);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="recs" data-width="1920" data-height="1080">
+    <div id="rc-stage">
+      <div class="pnl" id="rc-top" data-poly="56,56 1864,56 1864,330 56,330">
+        <div class="pnl-in">
+          <div id="rc-flood"></div>
+          <div id="rc-seed">After Frieren: Beyond Journey’s End…</div>
+          <div id="rc-genres">
+            <span class="tag">Action</span><span class="tag">Adventure</span><span class="tag">Drama</span><span class="tag">Fantasy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pnl" id="rc-l" data-poly="56,356 940,356 910,1024 56,1024">
+        <div class="pnl-in">
+          <div class="narr rc-head" id="rc-lh">Genres alone</div>
+          <div class="rc-item" style="top: 142px">
+            <div class="t">Agents of the Four Seasons</div>
+            <div class="rc-sq"><i></i><i></i><i></i><i></i><em data-layout-allow-overlap>same 4 genres</em></div>
+          </div>
+          <div class="rc-item" style="top: 274px">
+            <div class="t">BEASTARS</div>
+            <div class="rc-sq"><i></i><i></i><i></i><i></i><em data-layout-allow-overlap>same 4 genres</em></div>
+          </div>
+          <div class="rc-item" style="top: 406px">
+            <div class="t">Brunhild the Dragonslayer</div>
+            <div class="rc-sq"><i></i><i></i><i></i><i></i><em data-layout-allow-overlap>same 4 genres</em></div>
+          </div>
+          <div id="rc-stamp">A tie, sorted A–Z</div>
+          <div class="rc-veil tone" id="rc-lv"></div>
+        </div>
+      </div>
+
+      <div class="pnl" id="rc-r" data-poly="966,356 1864,356 1864,1024 936,1024">
+        <div class="pnl-in">
+          <div class="narr rc-head" id="rc-rh">+ shared story words</div>
+          <div class="rc-item" style="top: 150px">
+            <div class="t">Black Clover</div>
+            <div class="rc-chips"><span class="tag" style="width: 130px">mage</span><span class="tag" style="width: 130px">King</span></div>
+          </div>
+          <div class="rc-item" style="top: 310px">
+            <div class="t">Record of Grancrest War</div>
+            <div class="rc-chips"><span class="tag" style="width: 130px">mage</span><span class="tag" style="width: 130px">land</span></div>
+          </div>
+          <div class="rc-item" style="top: 470px">
+            <div class="t">History of the Kingdom of Orcsen…</div>
+            <div class="rc-chips"><span class="tag" style="width: 100px">elf</span><span class="tag" style="width: 150px">peace</span></div>
+          </div>
+          <div class="rc-veil tone" id="rc-rv"></div>
+        </div>
+      </div>
+
+      <!-- Frieren's distinctive story words (page coordinates). -->
+      <span class="tag rc-word" style="left: 1080px; width: 100px">elf</span>
+      <span class="tag rc-word" style="left: 1194px; width: 130px">mage</span>
+      <span class="tag rc-word" style="left: 1338px; width: 130px">King</span>
+      <span class="tag rc-word" style="left: 1482px; width: 130px">land</span>
+      <span class="tag rc-word" style="left: 1626px; width: 150px">peace</span>
+
+      <!-- Threads from each seed word to the suggestion whose description shares it. -->
+      <svg id="rc-threads" width="1920" height="1080" aria-hidden="true">
+        <path pathLength="1" d="M1259 254 C1259 400 1041 420 1041 568" />
+        <path pathLength="1" d="M1403 254 C1403 400 1183 420 1183 568" />
+        <path pathLength="1" d="M1259 254 C1259 480 1041 560 1041 728" />
+        <path pathLength="1" d="M1547 254 C1547 480 1183 560 1183 728" />
+        <path pathLength="1" d="M1130 254 C1130 560 1026 700 1026 888" />
+        <path pathLength="1" d="M1701 254 C1701 600 1163 700 1163 888" />
+      </svg>
+
+      <div id="rc-bubble" data-layout-allow-occlusion class="bubble" data-w="600" data-h="360" data-tail="676,48">
+        <div class="say" data-layout-allow-overlap>Shares Action, Adventure, and Fantasy; both descriptions mention “mage” and “King”.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("rc-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#rc-top", "#rc-l", "#rc-r"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.1 }, 0);
+      tl.fromTo("#rc-flood", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 0.1);
+      tl.fromTo("#rc-seed", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0.45);
+      tl.fromTo("#rc-genres .tag", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2)", stagger: 0.06 }, 0.65);
+      tl.fromTo("#rc-lh", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.4, ease: "power3.out" }, 0.8);
+      tl.fromTo("#rc-lv", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "none" }, 0.75);
+      tl.fromTo("#rc-rv", { opacity: 0.55 }, { opacity: 0.55, duration: 0.01, ease: "none" }, 0);
+
+      // f1: genres alone tie, so the list falls back to alphabetical order.
+      tl.fromTo("#rc-l .rc-item .t", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out", stagger: 0.12 }, 1.0);
+      tl.fromTo("#rc-l .rc-sq i", { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)", stagger: 0.03 }, 1.15);
+      tl.fromTo("#rc-l .rc-sq em", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none", stagger: 0.12 }, 1.4);
+      tl.fromTo("#rc-stamp", { scale: 2.2, rotation: -6, opacity: 0 }, { scale: 1, rotation: -6, opacity: 1, duration: 0.3, ease: "power4.in" }, 2.0);
+
+      // f2: add the story words; threads tie each one to a suggestion that shares it.
+      tl.fromTo(".rc-word", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.8)", stagger: 0.06 }, 2.5);
+      tl.to("#rc-lv", { opacity: 0.55, duration: 0.3, ease: "none" }, 2.55);
+      tl.to("#rc-rv", { opacity: 0, duration: 0.3, ease: "none" }, 2.6);
+      tl.fromTo("#rc-rh", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.4, ease: "power3.out" }, 2.65);
+      tl.fromTo("#rc-threads path", { strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut", stagger: 0.07 }, 2.85);
+      // The threads only show the link; once each chip has its colour they let go.
+      tl.to("#rc-threads path", { opacity: 0, duration: 0.3, ease: "power1.in" }, 3.7);
+      tl.fromTo("#rc-r .rc-item .t", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out", stagger: 0.14 }, 3.0);
+      tl.fromTo("#rc-r .rc-chips .tag", { scale: 0 }, { scale: 1, duration: 0.25, ease: "back.out(2)", stagger: 0.07 }, 3.2);
+
+      // f3: the suggestion explains itself.
+      tl.fromTo("#rc-bubble", { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 4.15);
+      window.__timelines["recs"] = tl;
+    })();
+  </script>
+</template>

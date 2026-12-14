@@ -1,0 +1,289 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"paper","type":"color","label":"Paper","default":"#fff8f1"},
+    {"id":"ink","type":"color","label":"Ink","default":"#141318"},
+    {"id":"accent","type":"color","label":"Accent","default":"#ff906f"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Panel — final presentation</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/deck.js"></script>
+    <script src="assets/live-deck.js"></script>
+    <style>
+      @font-face {
+        font-family: "Space Grotesk";
+        src: url("assets/fonts/space-grotesk-latin.woff2") format("woff2");
+        font-weight: 300 700;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "DM Sans";
+        src: url("assets/fonts/dm-sans-latin.woff2") format("woff2");
+        font-weight: 100 1000;
+        font-style: normal;
+      }
+      :root {
+        --paper: #fff8f1;
+        --ink: #141318;
+        --accent: #ff906f;
+        --display: "Space Grotesk", sans-serif;
+        --body: "DM Sans", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--body);
+      }
+
+      /* Panels: geometry comes from data-poly (see assets/deck.js). */
+      .pnl {
+        position: absolute;
+      }
+      .pnl > .pnl-in {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .pnl.black > .pnl-in {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .pnl-border {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .pnl-border polygon {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 7;
+        stroke-linejoin: miter;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+      }
+
+      /* Screentone: shade is always dots. */
+      .tone {
+        background-image: radial-gradient(circle, var(--ink) 0 2px, transparent 2.6px);
+        background-size: 9px 9px;
+      }
+      .tone-lite {
+        background-image: radial-gradient(circle, var(--ink) 0 1.3px, transparent 1.9px);
+        background-size: 7px 7px;
+      }
+      .tone-paper {
+        background-image: radial-gradient(circle, var(--paper) 0 1.6px, transparent 2.2px);
+        background-size: 8px 8px;
+      }
+
+      svg.focus {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      svg.focus .fl {
+        fill: var(--ink);
+      }
+      svg.focus.on-black .fl {
+        fill: var(--paper);
+      }
+
+      /* Speech bubbles */
+      .bubble {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .bubble-shape {
+        position: absolute;
+        overflow: visible;
+      }
+      .bubble .b-tail {
+        fill: var(--paper);
+        stroke: var(--ink);
+        stroke-width: 12;
+        stroke-linejoin: round;
+      }
+      .bubble .b-body {
+        fill: var(--paper);
+        stroke: var(--ink);
+        stroke-width: 6;
+      }
+      .bubble .b-join {
+        fill: var(--paper);
+      }
+      .bubble.hot .b-body,
+      .bubble.hot .b-tail,
+      .bubble.hot .b-join {
+        fill: var(--accent);
+      }
+      .bubble .say {
+        position: relative;
+        font: 700 56px/1.05 var(--display);
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      /* Narration box: the manga caption. */
+      .narr {
+        position: absolute;
+        background: var(--paper);
+        border: 6px solid var(--ink);
+        padding: 18px 28px 20px;
+        font: 700 50px/1.08 var(--display);
+        letter-spacing: -0.035em;
+        color: var(--ink);
+      }
+      .narr.black {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+
+      .display {
+        font-family: var(--display);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+      .hot {
+        color: var(--accent);
+      }
+
+      /* Square ink tags (genres, words). */
+      .tag {
+        display: inline-block;
+        border: 4px solid var(--ink);
+        background: var(--paper);
+        padding: 4px 14px 7px;
+        font: 600 40px/1 var(--body);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .tag.hot {
+        background: var(--accent);
+      }
+
+      /* A series record card. */
+      .card {
+        position: absolute;
+        background: var(--paper);
+        border: 5px solid var(--ink);
+        padding: 18px 22px;
+        color: var(--ink);
+      }
+      .card .t {
+        font: 700 40px/1.05 var(--display);
+        letter-spacing: -0.03em;
+      }
+      .card .ln {
+        height: 10px;
+        background: var(--ink);
+        margin-top: 12px;
+        opacity: 0.85;
+      }
+      .card .ln.s {
+        width: 55%;
+      }
+      .card .ln.m {
+        width: 78%;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="application/hyperframes-slideshow+json">
+      {
+        "slides": [
+          {
+            "sceneId": "cover",
+            "fragments": [2.35],
+            "notes": "Hi, we’re Tarun, Alessandro and Jeffre, and this is Panel, a search engine for manga.\n\nIt starts with a question every reader knows. You finish a series you loved, say Frieren, and you ask yourself: what do I read next?"
+          },
+          {
+            "sceneId": "scatter",
+            "fragments": [11.9, 12.95],
+            "notes": "The answer is out there, but it’s scattered. English manga come from different publishers, and each one has its own website. VIZ Media has a release calendar, Seven Seas has an A-to-Z list, and Yen Press has pages and pages of covers. None of them talk to each other.\n\n▶ Frieren is in here somewhere, but only if you already know where to look."
+          },
+          {
+            "sceneId": "crawl",
+            "fragments": [23.35],
+            "notes": "So step one was to collect everything. We wrote a small program for each site, a crawler, that visits every series page and copies out the essentials: title, author, genres, description and a link back to the source. That’s about 5,300 pages.\n\nAnd we did it politely: one page at a time, following each site’s rules, and deliberately slow. VIZ alone took about an hour and a half."
+          },
+          {
+            "sceneId": "merge",
+            "fragments": [32.6, 34.25, 35.35],
+            "notes": "Every site describes manga differently, so the raw records were messy. We cleaned each one into the same shape: the same fields, the same genre names, and noise like “Omnibus” or “Anime Tie-in” removed.\n\n▶ Sometimes two publishers list the same series. Fullmetal Alchemist is on both VIZ and Yen Press. We merged those into one card that keeps both links: 35 titles were merged like this.\n\n▶ The result is 2,610 series, one card each. Now we needed a way to search them."
+          },
+          {
+            "sceneId": "words",
+            "fragments": [42.8, 44.45],
+            "notes": "For that we used Solr, a search engine. The easiest way to picture it is an old library card catalogue: every word gets its own drawer, and each drawer lists the series that use that word.\n\n▶ So when you search for “magic”, Panel doesn’t read through 2,610 descriptions. It opens one drawer and instantly has 142 matching series. Then it ranks them, so a match in the title counts more than one buried in the description."
+          },
+          {
+            "sceneId": "search",
+            "fragments": [52, 52.7, 53.45, 54.2],
+            "notes": "Here’s what that looks like in Panel itself.\n\n▶ Each result shows a few lines of its description with your search words highlighted, so you can see why it matched.\n\n▶ You can narrow results down by genre, publisher and creator.\n\n▶ And results come as a table, one series per row, so they’re easy to compare side by side, and you can save the ones you like for later."
+          },
+          {
+            "sceneId": "tested",
+            "fragments": [62.7, 63.9],
+            "notes": "We tested Panel with three classmates, two manga experts and one beginner, with three tasks each. Eight of the nine tasks were completed fully; the beginner needed one small hint. All three rated it five out of five for ease.\n\n▶ But one comment stuck with us: “Making a blind choice is hard.” Finding things was easy; deciding what to read was not. Search alone doesn’t answer our opening question, and that’s where recommendations come in."
+          },
+          {
+            "sceneId": "recs",
+            "fragments": [72.45, 74.1, 74.65],
+            "notes": "The obvious way to recommend is to match genres. Frieren is Action, Adventure, Drama and Fantasy, but lots of series share those genres. They all tie, and the tie just gets broken alphabetically. That’s not a recommendation; that’s an index.\n\n▶ So our recommender also reads the stories. It picks the most distinctive words in Frieren’s description (words like mage, elf, king and land) and looks for other series whose descriptions share them. Genres still count, but shared story words count double.\n\n▶ And every suggestion explains itself. Black Clover shares three of Frieren’s genres, and both descriptions mention a mage and a king. The reason is built only from what actually matched."
+          },
+          {
+            "sceneId": "proof",
+            "fragments": [82, 82.9],
+            "notes": "In Panel, this shows up as “Similar titles” on every series page, each with its reason underneath.\n\n▶ We ran it across the whole catalogue: 2,604 of the 2,610 series get three suggestions, and even the slowest takes about 40 milliseconds on a laptop. It isn’t perfect. A shared character name or an author’s biography can create a false match, and we documented those cases in our evaluation."
+          },
+          {
+            "sceneId": "answer",
+            "fragments": [92.4],
+            "notes": "So, back to our reader. After Frieren, try Black Clover.\n\nThat’s Panel: collect, clean, index, search, and recommend, with a reason. Thank you! We’re happy to take questions."
+          }
+        ]
+      }
+    </script>
+
+    <div id="root" data-composition-id="main" data-start="0" data-duration="100" data-width="1920" data-height="1080">
+      <div data-hold id="cover" data-composition-id="cover" data-composition-src="compositions/cover.html" data-start="0" data-duration="10" data-label="1 · The question" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="scatter" data-composition-id="scatter" data-composition-src="compositions/scatter.html" data-start="10" data-duration="10" data-label="2 · Three sites" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="crawl" data-composition-id="crawl" data-composition-src="compositions/crawl.html" data-start="20" data-duration="10" data-label="3 · Crawl" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="merge" data-composition-id="merge" data-composition-src="compositions/merge.html" data-start="30" data-duration="10" data-label="4 · Clean and merge" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="words" data-composition-id="words" data-composition-src="compositions/words.html" data-start="40" data-duration="10" data-label="5 · Index" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="search" data-composition-id="search" data-composition-src="compositions/search.html" data-start="50" data-duration="10" data-label="6 · Search" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="tested" data-composition-id="tested" data-composition-src="compositions/tested.html" data-start="60" data-duration="10" data-label="7 · User tests" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="recs" data-composition-id="recs" data-composition-src="compositions/recs.html" data-start="70" data-duration="10" data-label="8 · Recommendations" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="proof" data-composition-id="proof" data-composition-src="compositions/proof.html" data-start="80" data-duration="10" data-label="9 · In Panel" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+      <div data-hold id="answer" data-composition-id="answer" data-composition-src="compositions/answer.html" data-start="90" data-duration="10" data-label="10 · The answer" data-width="1920" data-height="1080" data-track-index="0" data-track-kind="graphics"></div>
+    </div>
+    <script>
+      // The deck's clock: ten 10-second slides. Each slide runs its own timeline.
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

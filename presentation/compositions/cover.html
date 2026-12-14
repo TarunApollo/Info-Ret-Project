@@ -1,0 +1,216 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #cv-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #cv-flood {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform-origin: 0 50%;
+    }
+    #cv-dots {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 300px;
+      -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+      mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+      opacity: 0.22;
+    }
+    #cv-logo {
+      position: absolute;
+      left: 84px;
+      top: 210px;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+    #cv-icon {
+      width: 150px;
+      height: 150px;
+    }
+    #cv-word {
+      font: 700 250px/0.9 var(--display);
+      letter-spacing: -0.07em;
+      color: var(--paper);
+      white-space: nowrap;
+    }
+    #cv-word span {
+      display: inline-block;
+    }
+    #cv-word .dot {
+      color: var(--accent);
+    }
+    #cv-sub {
+      position: absolute;
+      left: 90px;
+      top: 470px;
+      font: 700 76px/1 var(--display);
+      letter-spacing: -0.04em;
+      color: var(--paper);
+      white-space: nowrap;
+    }
+    #cv-sub span {
+      display: inline-block;
+      margin-right: 0.22em;
+    }
+    #cv-team {
+      position: absolute;
+      left: 90px;
+      bottom: 92px;
+      color: var(--paper);
+    }
+    #cv-names {
+      font: 700 52px/1.1 var(--display);
+      letter-spacing: -0.03em;
+    }
+    #cv-course {
+      margin-top: 12px;
+      font: 600 40px/1.1 var(--body);
+      color: #d9cfd6;
+    }
+
+    /* Shelf panel */
+    #cv-shelf-tone {
+      position: absolute;
+      inset: 0 0 120px 0;
+    }
+    #cv-shelf {
+      position: absolute;
+      left: 30px;
+      right: -20px;
+      top: 402px;
+      height: 14px;
+      background: var(--ink);
+    }
+    .cv-spine {
+      position: absolute;
+      bottom: 62px;
+      border: 5px solid var(--ink);
+      background-color: var(--paper);
+    }
+    .cv-spine::before,
+    .cv-spine::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--ink);
+    }
+    .cv-spine::before {
+      top: 18px;
+    }
+    .cv-spine::after {
+      bottom: 18px;
+    }
+    .cv-spine.tone {
+      background-color: var(--paper);
+    }
+    #cv-frieren {
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #cv-frieren b {
+      writing-mode: vertical-rl;
+      font: 700 40px/1 var(--display);
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    /* Question panel */
+    #cv-focus {
+      transform-origin: 390px 225px;
+    }
+    #cv-bubble {
+      left: 120px;
+      top: 75px;
+      width: 540px;
+      height: 300px;
+      transform-origin: 30px 390px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="cover" data-width="1920" data-height="1080">
+    <div id="cv-stage">
+      <!-- A: the title page, a black panel -->
+      <div class="pnl" id="cv-a" data-poly="56,56 1170,56 1110,1024 56,1024">
+        <div class="pnl-in">
+          <div id="cv-flood"></div>
+          <div id="cv-dots" class="tone-paper"></div>
+          <div id="cv-logo">
+            <svg id="cv-icon" viewBox="0 0 150 150" aria-hidden="true">
+              <rect width="150" height="150" rx="38" fill="#ff906f" />
+              <path d="M34 44 L72 54 L72 112 L34 102 Z M116 44 L78 54 L78 112 L116 102 Z" fill="none" stroke="#141318" stroke-width="8" stroke-linejoin="round" />
+            </svg>
+            <div id="cv-word"><span>p</span><span>a</span><span>n</span><span>e</span><span>l</span><span class="dot">.</span></div>
+          </div>
+          <div id="cv-sub"><span>Find</span><span>your</span><span>next</span><span>manga.</span></div>
+          <div id="cv-team">
+            <div id="cv-names">Tarun · Alessandro · Jeffre</div>
+            <div id="cv-course">Information Retrieval · final project</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B: a reader's shelf -->
+      <div class="pnl" id="cv-b" data-poly="1196,56 1864,56 1864,520 1167,520">
+        <div class="pnl-in">
+          <div id="cv-shelf-tone" class="tone-lite"></div>
+          <div class="cv-spine tone" style="left: 70px; width: 58px; height: 250px"></div>
+          <div class="cv-spine" style="left: 132px; width: 70px; height: 300px"></div>
+          <div class="cv-spine tone" style="left: 206px; width: 52px; height: 270px"></div>
+          <div class="cv-spine" style="left: 262px; width: 64px; height: 232px"></div>
+          <div class="cv-spine" id="cv-frieren" style="left: 330px; width: 82px; height: 318px"><b>FRIEREN</b></div>
+          <div class="cv-spine tone" style="left: 416px; width: 60px; height: 286px"></div>
+          <div class="cv-spine" style="left: 480px; width: 56px; height: 244px"></div>
+          <div class="cv-spine tone" style="left: 540px; width: 72px; height: 304px"></div>
+          <div class="cv-spine" style="left: 616px; width: 54px; height: 262px"></div>
+          <div id="cv-shelf"></div>
+        </div>
+      </div>
+
+      <!-- C: the question -->
+      <div class="pnl" id="cv-c" data-poly="1166,546 1864,546 1864,1024 1136,1024">
+        <div class="pnl-in">
+          <svg id="cv-focus" class="focus" width="728" height="478" data-focus="390,225,96,250,900,11"></svg>
+          <div id="cv-bubble" class="bubble" data-w="540" data-h="300" data-tail="-40,420">
+            <div class="say">What do I<br />read next?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("cv-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#cv-a", "#cv-b", "#cv-c"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut", stagger: 0.12 }, 0);
+      tl.fromTo("#cv-flood", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.out" }, 0.15);
+      tl.fromTo("#cv-dots", { opacity: 0 }, { opacity: 0.22, duration: 0.4, ease: "power1.out" }, 0.55);
+      tl.fromTo("#cv-icon", { scale: 0, rotation: -12 }, { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.7)" }, 0.55);
+      tl.fromTo("#cv-word span", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out", stagger: 0.05 }, 0.7);
+      tl.fromTo("#cv-sub span", { color: "#6a6470" }, { color: "#fff8f1", duration: 0.2, ease: "none", stagger: 0.08 }, 1.05);
+      tl.fromTo("#cv-shelf-tone", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power2.out" }, 0.45);
+      tl.fromTo(".cv-spine", { y: -460 }, { y: 0, duration: 0.5, ease: "back.out(1.2)", stagger: 0.05 }, 0.6);
+      tl.fromTo("#cv-frieren", { y: 0 }, { y: -46, duration: 0.35, ease: "power3.out" }, 1.55);
+      tl.fromTo("#cv-focus", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 1.4);
+      tl.fromTo("#cv-bubble", { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.7)" }, 1.7);
+      tl.fromTo("#cv-team", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" }, 1.95);
+      window.__timelines["cover"] = tl;
+    })();
+  </script>
+</template>

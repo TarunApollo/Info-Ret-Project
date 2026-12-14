@@ -1,0 +1,122 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #pf-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #pf-title {
+      position: absolute;
+      left: 50px;
+      top: 60px;
+      font: 700 104px/0.95 var(--display);
+      letter-spacing: -0.05em;
+    }
+    #pf-title span {
+      display: inline-block;
+    }
+    .pf-stat {
+      position: absolute;
+      left: 54px;
+    }
+    .pf-stat b {
+      display: block;
+      font: 700 120px/1 var(--display);
+      letter-spacing: -0.05em;
+      white-space: nowrap;
+    }
+    .pf-stat span {
+      display: block;
+      margin-top: 8px;
+      font: 600 44px/1.15 var(--body);
+    }
+    #pf-rule {
+      position: absolute;
+      left: 54px;
+      top: 360px;
+      width: 660px;
+      height: 8px;
+      background: var(--ink);
+      transform-origin: 0 50%;
+    }
+    #pf-flood {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform-origin: 100% 50%;
+    }
+    #pf-shot {
+      position: absolute;
+      left: 66px;
+      top: 34px;
+      width: 862px;
+      height: 900px;
+    }
+    #pf-shot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #pf-spot {
+      position: absolute;
+      left: 92px;
+      top: 584px;
+      width: 810px;
+      height: 342px;
+      border: 7px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 0 0 2400px rgba(20, 19, 24, 0.55);
+    }
+  </style>
+
+  <div id="root" data-composition-id="proof" data-width="1920" data-height="1080">
+    <div id="pf-stage">
+      <div class="pnl" id="pf-l" data-poly="56,56 874,56 844,1024 56,1024">
+        <div class="pnl-in">
+          <div id="pf-title"><span>Similar</span> <span>titles,</span><br /><span>with</span> <span>reasons</span></div>
+          <div id="pf-rule"></div>
+          <div class="pf-stat" id="pf-s2" style="top: 420px">
+            <b>2,604 / 2,610</b>
+            <span>series get three suggestions</span>
+          </div>
+          <div class="pf-stat" id="pf-s3" style="top: 690px">
+            <b>≈40 ms</b>
+            <span>for the slowest, on a laptop</span>
+          </div>
+        </div>
+      </div>
+      <div class="pnl" id="pf-r" data-poly="900,56 1864,56 1864,1024 870,1024">
+        <div class="pnl-in">
+          <div id="pf-flood"></div>
+          <div id="pf-shot"><img src="assets/screens/frieren-details-dialog.png" alt="Panel details for Frieren with three similar titles and their reasons" /></div>
+          <div id="pf-spot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("pf-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#pf-l", "#pf-r"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.12 }, 0);
+      tl.fromTo("#pf-flood", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 0.15);
+      tl.fromTo("#pf-shot", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.7, ease: "power3.out" }, 0.45);
+      tl.fromTo("#pf-title span", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out", stagger: 0.08 }, 0.7);
+      tl.fromTo("#pf-spot", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 1.4);
+
+      // f2: how it holds up across the whole catalogue.
+      tl.fromTo("#pf-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out" }, 2.05);
+      tl.fromTo("#pf-s2", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, 2.15);
+      tl.fromTo("#pf-s3", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, 2.35);
+      window.__timelines["proof"] = tl;
+    })();
+  </script>
+</template>

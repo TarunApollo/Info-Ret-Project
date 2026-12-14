@@ -1,0 +1,122 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    #se-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #se-shot {
+      position: absolute;
+      left: 37px;
+      top: 169px;
+      width: 1150px;
+      height: 630px;
+      transform-origin: 50% 50%;
+    }
+    #se-shot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #se-narr {
+      left: 37px;
+      top: 44px;
+    }
+    .se-spot {
+      position: absolute;
+      border: 6px solid var(--accent);
+      border-radius: 10px;
+      box-shadow: 0 0 0 2400px rgba(20, 19, 24, 0.62);
+      opacity: 0;
+    }
+    .se-call {
+      position: absolute;
+      left: 46px;
+      top: 50%;
+      width: 470px;
+      transform-origin: 0 50%;
+      font: 700 52px/1.06 var(--display);
+      letter-spacing: -0.035em;
+    }
+    .se-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 22px;
+      background: var(--accent);
+      transform-origin: 50% 0;
+    }
+    .se-veil {
+      position: absolute;
+      inset: 0;
+      opacity: 0.55;
+    }
+  </style>
+
+  <div id="root" data-composition-id="search" data-width="1920" data-height="1080">
+    <div id="se-stage">
+      <div class="pnl black" id="se-s" data-poly="56,56 1280,56 1250,1024 56,1024">
+        <div class="pnl-in">
+          <div id="se-shot"><img src="assets/screens/magic-top.png" alt="Panel search results for magic, with filters and highlighted snippets" /></div>
+          <div class="se-spot" id="se-spot1" style="left: 40px; top: 458px; width: 190px; height: 48px"></div>
+          <div class="se-spot" id="se-spot2" style="left: 28px; top: 270px; width: 1032px; height: 74px"></div>
+          <div class="se-spot" id="se-spot3" style="left: 28px; top: 378px; width: 1170px; height: 166px"></div>
+          <div id="se-narr" class="narr">The real Panel, searching for “magic”</div>
+        </div>
+      </div>
+
+      <div class="pnl" id="se-r1" data-poly="1306,56 1864,56 1864,360 1297,360">
+        <div class="pnl-in">
+          <div class="se-bar" id="se-bar1"></div>
+          <div class="se-call" id="se-c1">Your search words, highlighted</div>
+          <div class="se-veil tone" id="se-v1"></div>
+        </div>
+      </div>
+      <div class="pnl" id="se-r2" data-poly="1296,386 1864,386 1864,690 1287,690">
+        <div class="pnl-in">
+          <div class="se-bar" id="se-bar2"></div>
+          <div class="se-call" id="se-c2">Narrow by genre, publisher, creator</div>
+          <div class="se-veil tone" id="se-v2"></div>
+        </div>
+      </div>
+      <div class="pnl" id="se-r3" data-poly="1286,716 1864,716 1864,1024 1276,1024">
+        <div class="pnl-in">
+          <div class="se-bar" id="se-bar3"></div>
+          <div class="se-call" id="se-c3">One row per series, easy to compare</div>
+          <div class="se-veil tone" id="se-v3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      Deck.build(document.getElementById("se-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const borders = ["#se-s", "#se-r1", "#se-r2", "#se-r3"].map((id) => document.querySelector(id + " .pnl-border polygon"));
+      tl.fromTo(borders, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", stagger: 0.08 }, 0);
+      tl.fromTo(".se-call", { yPercent: -50, opacity: 0 }, { yPercent: -50, opacity: 0, duration: 0.01 }, 0);
+      tl.fromTo("#se-shot", { scale: 0.22, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "expo.out" }, 0.35);
+      tl.fromTo("#se-narr", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power3.out" }, 0.9);
+
+      // One callout per click: the screen dims around the feature, its caption panel opens.
+      [1, 2, 3].forEach((k) => {
+        const t = 2.05 + (k - 1) * 0.75;
+        if (k > 1) tl.to("#se-spot" + (k - 1), { opacity: 0, duration: 0.2, ease: "none" }, t);
+        tl.fromTo("#se-spot" + k, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, t);
+        tl.to("#se-v" + k, { opacity: 0, duration: 0.25, ease: "none" }, t + 0.05);
+        tl.fromTo("#se-bar" + k, { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: "power3.out" }, t + 0.1);
+        tl.fromTo("#se-c" + k, { yPercent: -50, opacity: 0, x: -30 }, { yPercent: -50, opacity: 1, x: 0, duration: 0.45, ease: "expo.out", immediateRender: false }, t + 0.15);
+        if (k > 1) tl.to("#se-bar" + (k - 1), { scaleY: 0, duration: 0.2, ease: "power2.in" }, t);
+      });
+      window.__timelines["search"] = tl;
+    })();
+  </script>
+</template>
