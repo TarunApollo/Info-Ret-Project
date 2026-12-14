@@ -11,6 +11,20 @@ const results = byId("results");
 const pagination = byId("pagination");
 const detail = byId("series-detail");
 const saved = createSavedStore();
+const similarPanel = document.createElement("section");
+const similarHeading = document.createElement("h3");
+const similarStatus = document.createElement("p");
+const similarList = document.createElement("ul");
+similarPanel.hidden = true;
+similarPanel.className = "search-similar";
+similarPanel.setAttribute("aria-labelledby", "search-similar-title");
+similarHeading.id = "search-similar-title";
+similarHeading.tabIndex = -1;
+similarStatus.setAttribute("role", "status");
+similarPanel.append(similarHeading, similarStatus, similarList);
+results.before(similarPanel);
+let searchSimilarRequest;
+
 let listRequest;
 let detailRequest;
 let recommendationRequest;
@@ -52,10 +66,11 @@ function syncSavedControls() {
   byId("detail-save").setAttribute("aria-pressed", String(active));
 }
 
-function renderCurrentItems() {
+function renderCurrentItems(findSimilar) {
   renderResults(results, currentItems, showSeries, {
     isSaved: id => saved.has(id),
-    toggleSaved
+    toggleSaved,
+    findSimilar
   });
   syncSavedControls();
 }
@@ -138,7 +153,46 @@ function rememberPosition() {
   }, "");
 }
 
+function normalizedTitle(text) {
+  return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+}
+
+async function showSearchSimilar(seed, focus = false) {
+  searchSimilarRequest?.abort();
+  searchSimilarRequest = new AbortController();
+  const { signal } = searchSimilarRequest;
+  similarHeading.textContent = `Similar to ${seed.title}`;
+  similarList.replaceChildren();
+  similarPanel.hidden = false;
+  similarStatus.textContent = "Finding similar titles…";
+  if (focus) similarHeading.focus();
+  try {
+    const response = await fetch(`/api/recommendations?${new URLSearchParams({ seed_id: seed.id })}`, { signal });
+    if (!response.ok) throw new Error("Recommendations unavailable");
+    const { items } = await response.json();
+    if (signal.aborted) return;
+    for (const item of items) {
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "result-title";
+      button.textContent = item.title;
+      button.addEventListener("click", () => showSeries(item.id));
+      const reason = document.createElement("p");
+      reason.className = "catalog-note";
+      reason.textContent = item.reason;
+      row.append(button, reason);
+      similarList.append(row);
+    }
+    similarStatus.textContent = items.length ? "" : "No similar titles found.";
+  } catch {
+    if (!signal.aborted) similarStatus.textContent = "Similar titles are unavailable.";
+  }
+}
+
 async function loadResults({ focus = false, restore = null } = {}) {
+  searchSimilarRequest?.abort();
+  similarPanel.hidden = true;
   listRequest?.abort();
   listRequest = new AbortController();
   const { signal } = listRequest;
@@ -165,7 +219,11 @@ async function loadResults({ focus = false, restore = null } = {}) {
       const { items, total, page_size } = await fetchSeries(apiParams, signal);
       if (signal.aborted) return;
       currentItems = items;
-      renderCurrentItems();
+      const normalizedQuery = normalizedTitle(query);
+      const recommend = normalizedQuery && pageNumber(params) === 1;
+      const exact = recommend ? items.filter(item => normalizedTitle(item.title) === normalizedQuery) : [];
+      renderCurrentItems(recommend && exact.length !== 1 ? item => showSearchSimilar(item, true) : undefined);
+      if (exact.length === 1) showSearchSimilar(exact[0]);
       status.textContent = total ? `${total} series` : "No series found. Try a different title, creator, or description.";
       if (!items.length && total) status.textContent = "There are no series on this page. Try Previous.";
       const page = pageNumber(params);
