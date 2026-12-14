@@ -13,6 +13,7 @@ const detail = byId("series-detail");
 const saved = createSavedStore();
 let listRequest;
 let detailRequest;
+let recommendationRequest;
 let currentItems = [];
 let detailItem;
 let detailOrigin;
@@ -196,11 +197,17 @@ function navigate(url) {
 }
 
 async function showSeries(id) {
+  if (!detail.open) {
+    detailOrigin = document.activeElement;
+    detailScroll = window.scrollY;
+  }
+  recommendationRequest?.abort();
+  recommendationRequest = null;
+  byId("recommendations-list").replaceChildren();
+  byId("recommendations-status").textContent = "";
   detailRequest?.abort();
   detailRequest = new AbortController();
   const { signal } = detailRequest;
-  detailOrigin = document.activeElement;
-  detailScroll = window.scrollY;
   detailItem = null;
   const title = byId("detail-title");
   const description = byId("detail-description");
@@ -244,8 +251,43 @@ async function showSeries(id) {
     }
     if (!sources.children.length) sources.textContent = "No source links available.";
     syncSavedControls();
+    if (!isSavedView()) loadRecommendations(item);
   } catch (error) {
     if (!signal.aborted) description.textContent = error.message || "Series details are unavailable.";
+  }
+}
+
+async function loadRecommendations(seed) {
+  const controller = new AbortController();
+  recommendationRequest = controller;
+  const { signal } = controller;
+  const message = byId("recommendations-status");
+  message.textContent = "Finding similar titles…";
+  try {
+    const response = await fetch(`/api/recommendations?seed_id=${encodeURIComponent(seed.id)}`, { signal });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error ?? "Recommendations are unavailable.");
+    if (signal.aborted || detailItem?.id !== seed.id) return;
+    const list = byId("recommendations-list");
+    list.replaceChildren();
+    for (const item of payload.items.slice(0, 3)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "recommendation-title";
+      button.textContent = item.title;
+      button.addEventListener("click", () => showSeries(item.id));
+      const reason = document.createElement("p");
+      reason.className = "recommendation-reason";
+      reason.textContent = item.reason;
+      const row = document.createElement("li");
+      row.append(button, reason);
+      list.append(row);
+    }
+    message.textContent = payload.items.length ? "" : "No similar titles found.";
+  } catch (error) {
+    if (!signal.aborted && detailItem?.id === seed.id) {
+      message.textContent = error.message || "Similar titles are unavailable.";
+    }
   }
 }
 
@@ -294,6 +336,8 @@ for (const [id, view] of [["all-series", null], ["saved-series", "saved"]]) {
 }
 detail.addEventListener("close", () => {
   detailRequest?.abort();
+  recommendationRequest?.abort();
+  recommendationRequest = null;
   detailItem = null;
   byId("catalog").insertBefore(byId("storage-status"), results);
   byId("catalog").insertBefore(byId("saved-notice"), results);
