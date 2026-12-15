@@ -44,7 +44,7 @@ Info-Ret-Project/
 │   ├── solr.mjs                       HTTP client and catalog record mapping
 │   ├── filters.mjs                    Translate filter selections to Solr queries
 │   ├── snippets.mjs                   Request highlighting and map excerpts
-│   ├── recommend.mjs                  Serve the earlier similar-series API
+
 │   ├── recommendations.mjs            Rank similar series for a seed and explain each
 │   ├── compare-recommendations.mjs    Print hybrid and genre-only suggestions side by side
 │   └── dev-server.mjs                 Serve the frontend and API on localhost
@@ -59,8 +59,7 @@ Info-Ret-Project/
 │   ├── snippets.mjs                   Render the highlighted excerpt
 │   ├── saved.mjs                      Persist device-local record snapshots
 │   └── results.mjs                    Render the results table and excerpts
-├── compose.yaml                        Run a local Solr core
-└── vercel.json                         Vercel frontend output configuration
+└── compose.yaml                        Run a local Solr core
 ```
 
 ## Run it locally
@@ -173,12 +172,11 @@ The spiders and the merge output a JSON array with one record per series. Here i
 | `GET /api/series?q=Frieren&page=1` | Same shape, ranked by relevance. Title matches receive the highest weight. |
 | `GET /api/series?q=magic&genre=Fantasy&publisher=Yen%20Press&creator=abe` | Same shape, narrowed by every given filter |
 | `GET /api/series?id=frieren-beyond-journeys-end` | `{ item }` with the full series record, or a 404 if the ID is missing from the index |
-| `GET /api/series?similar=frieren-beyond-journeys-end` | `{ items }` with up to six other series, each with a `reason` string, or a 404 if the ID is missing |
 | `GET /api/recommendations?seed_id=frieren-beyond-journeys-end` | `{ items }` with up to three `{ id, title, reason }` suggestions, best first; an empty array if none match. 400 for a missing or invalid ID, 404 for an unknown ID, 503 if the ranker fails, 405 for other methods |
 
 `facets` lists `{ value, count }` choices for `genre` and `publisher` within the current query and the other filters, in alphabetical order.
 
-`items` contains up to 12 series per page. A successful query can return an empty array. If Solr is unavailable, the API returns 503 and the page shows a message. The server owns the Solr URL and credentials. A future Vercel deployment connects its API to a separately hosted Solr core through server-side configuration.
+`items` contains up to 12 series per page. A successful query can return an empty array. If Solr is unavailable, the API returns 503 and the page shows a message. The server owns the Solr URL and credentials.
 
 ### Follow one query
 

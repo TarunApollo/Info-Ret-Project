@@ -1,7 +1,6 @@
 import { publicRecord, recordFields, seriesIdPattern, solrRequest } from "../retrieval/solr.mjs";
 import { buildFilterQueries, facetParams, readFacets } from "../retrieval/filters.mjs";
 import { highlightParams, resultSnippet } from "../retrieval/snippets.mjs";
-import { recommend } from "../retrieval/recommend.mjs";
 
 const pageSize = 12;
 
@@ -15,12 +14,10 @@ export default {
 
     const params = new URL(request.url).searchParams;
     const id = params.get("id");
-    const similar = params.get("similar");
     const query = (params.get("q") ?? "").trim();
     const page = Number(params.get("page") ?? 1);
 
     if (id !== null && !seriesIdPattern.test(id)) return reply({ error: "Invalid series ID." }, 400);
-    if (similar !== null && !seriesIdPattern.test(similar)) return reply({ error: "Invalid series ID." }, 400);
     if (query.length > 120) return reply({ error: "Search queries can have up to 120 characters." }, 400);
     if (!Number.isInteger(page) || page < 1 || page > 1000) return reply({ error: "Invalid page." }, 400);
     let filterQueries;
@@ -32,11 +29,6 @@ export default {
     }
 
     try {
-      if (similar !== null) {
-        const { doc } = await solrRequest("get", { id: similar, fl: recordFields });
-        if (!doc) return reply({ error: "Series not found." }, 404);
-        return reply({ items: await recommend(publicRecord(doc)) });
-      }
       if (id !== null) {
         const { doc } = await solrRequest("get", { id, fl: recordFields });
         return doc ? reply({ item: publicRecord(doc) }) : reply({ error: "Series not found." }, 404);
