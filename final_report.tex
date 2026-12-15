@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setstretch{1.1}
+\setlist{nosep,leftmargin=*}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Panel: Manga Search and Discovery}\par
+\vspace{3pt}{\large Information Retrieval Course Project -- Final Report}\par
+\vspace{5pt}Tarun Deepak \quad Alessandro Tognoni \quad Jeffre Daniel Martinez Marroquin\par
+\vspace{2pt}{\small 15 December 2026}
+\end{center}
+\vspace{-4pt}
+
+\section{User need and implemented scope}
+Readers looking for a next manga need ways to narrow a large catalog, compare entries, and understand why a suggestion may be relevant. Panel brings together 2,610 normalized series records from VIZ Media, Seven Seas Entertainment, and Yen Press.
+
+The interface provides search and browsing, tabular results, genre, publisher, and creator filters, and short excerpts with highlighted query terms. It also includes automatic recommendations, a device-local saved shortlist, undo for removals, and navigation that preserves search state.
+
+\section{System design and technology}
+The system separates slow collection from interactive retrieval. Python and Scrapy visit publisher pages and emit normalized JSON. A merge step consolidates records, then a Node.js importer validates and indexes them in Apache Solr 10.1. The browser uses HTML, CSS, and JavaScript; Node.js API handlers translate browser requests into Solr queries. Docker Compose provides the local Solr service.
+
+\begin{center}
+\small\textbf{Publisher sites} $\rightarrow$ \textbf{Scrapy spiders} $\rightarrow$ \textbf{normalized and merged JSON} $\rightarrow$ \textbf{Solr index} $\leftrightarrow$ \textbf{Node API} $\leftrightarrow$ \textbf{browser interface}
+\end{center}
+
+Each record has a stable slug ID, title, aliases, creator, description, genres, publisher, and source URLs. The merge combines duplicate series while retaining links to all contributing sources. Indexing validates field types, IDs, and URLs before sending records to Solr. The committed snapshot has 2,610 unique IDs. Metadata coverage is strong for descriptions (2,609 records), creators (2,601), genres (2,565), and publisher (2,610); aliases are available for 933. Missing data is represented as empty values rather than fabricated.
+
+The collection strategy differs by publisher. The VIZ spider follows the permitted release-calendar path to product and series pages, because the paged series listings are disallowed by its robots rules. Seven Seas exposes an alphabetical series list. Yen Press exposes paged manga and comics listings, with a first-volume page supplying some descriptive metadata. Request delays and publisher-specific parsing rules reduce load and handle differences in page structure. The merged catalog is a reproducible snapshot; refreshes require recrawling and reviewing metadata coverage. The merge logic uses stable IDs and creator information to avoid treating every same-title entry as the same work, but edition and spin-off grouping still needs review.
+
+Normalization trims publisher-specific format markers, maps genre labels into a shared vocabulary, and produces lowercase slug identifiers. When records share an ID, the merge checks creator information before combining them, unions aliases, genres, and source links, and preserves the configured publisher-source precedence for descriptive fields. These rules make the imported snapshot consistent enough to index while retaining provenance. They cannot fully resolve bibliographic identity: omnibus editions, spin-offs, and different works with the same title remain difficult cases. This is why the interface presents source links and why catalog quality remains part of the project limitations.
+
+
+For a search, the browser sends a query, page, and optional genre, publisher, and creator filters to \texttt{/api/series}. Solr searches title, aliases, creator, and description, gives title matches greater weight, applies filters, and returns a page of results with highlighting data. The interface renders up to 12 entries at a time in a semantic table with title, creator, genres, publisher, and save action. Matching snippets are shown when available; otherwise a short description excerpt is used. The details dialog shows the full description, metadata, publisher source links, save control, and recommendations.
+
+The API keeps Solr configuration on the server, validates user-supplied query and filter values, and returns structured JSON rather than exposing Solr responses directly. Search is paginated at 12 records. Results use a deterministic title and ID ordering when browsing, and Solr relevance scores when a query is present. Highlighting is requested from Solr and converted into text and match segments for safe rendering. If the index is unavailable, the interface reports a catalog error; recommendation failure is handled separately so it does not replace successful search results or series details.
+
+The query parser tokenizes user input as plain text and controls which Solr fields are searched. Title and alias matches receive stronger weights than creator or description matches. This weighting reflects the common task of finding a known work while still allowing exploratory searches such as ``magic''. Filter values are passed as constrained filter clauses, not interpreted as Solr query syntax. Genre and publisher use exact values; creator matching uses a phrase. The API also returns facet counts so readers can see available choices and refine searches without losing the current query.
+
+
+\section{Features and interaction}
+\textbf{Results presentation and snippets.} Each table row lets readers compare several series without opening every detail view. Solr highlighting marks query terms in a short excerpt, limited to at most three lines in the interface. On smaller screens, row metadata is presented with labels and the table adapts to a stacked layout.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=4.1cm,keepaspectratio]{presentation/assets/screens/magic-top.png}
+\end{center}
+\vspace{-4pt}
+{\small\itshape Figure 1. The ``magic'' results table, including filters, highlighted excerpts, and the Find similar action.}
+
+
+\textbf{Filtering.} Genre and publisher are selected from facet-backed choices; creator is entered as text. Filters combine, remain in the URL, and are restored by browser Back/Forward. Facet counts account for the other active filters while allowing the selected field's choice to be changed.
+
+\textbf{Shortlist.} Save and remove actions are available from results and details. Saved entries are snapshots stored in browser local storage, not server accounts; they do not sync across browsers or devices. Undo restores a removed item. The Saved view can be entered and left without losing the catalog query, filters, or page.
+
+The shortlist was designed as a low-friction way to compare candidates across a search session. A save action updates the visible state immediately after storage succeeds. Removing an item exposes Undo, while storage failures are announced instead of claiming that a change was saved. Returning to All manga restores the query and filters. This keeps shortlist behavior useful without introducing accounts or a separate backend store.
+
+
+\textbf{Recommendations.} The reader sees recommendations automatically for an exact-title search, can request them for a selected result in broader searches such as ``magic'', and sees them in a series' details. Browse and Saved do not arbitrarily generate recommendations. Suggestions are capped at three and include a concise evidence-based reason. Recommendation requests fail independently from the primary search and detail content.
+
+\begin{center}
+\includegraphics[width=.42\linewidth,height=5.1cm,keepaspectratio]{presentation/assets/screens/frieren-details-dialog.png}
+\end{center}
+\vspace{-4pt}
+{\small\itshape Figure 2. Series details with metadata, Save, synopsis, and explained similar titles.}
+
+\section{Recommendation method}
+The ranker uses a selected series as a seed. Solr MoreLikeThis extracts up to 25 distinctive description terms using term frequency and inverse document frequency. Terms appearing in more than five percent of the catalog are excluded, as are known publisher storefront terms. A bounded pool of up to 40 description-based candidates is retrieved. Candidates are then scored using the Jaccard overlap of exact genre labels plus twice the weighted share of selected description terms found in the candidate description. Description overlap is accepted only when at least two selected terms match and their combined weight reaches a minimum threshold. If a description is missing or genre-only slots remain, candidates sharing exact genres are considered. The seed is excluded, duplicate IDs are removed, and score ties are broken by stable ID. The reason names only shared genres and/or description terms that contributed to the score.
+
+Recommendations use lexical content features. They do not use personal reading history or embeddings. A genre-only Jaccard ranker serves as a baseline. In the catalog-wide comparison, 2,604 of 2,610 seeds received three suggestions, two received two, two received one, and two received none. Across 7,818 suggestions, 46\% cited description terms. The hybrid list matched the genre-only top three for 41\% of seeds; 57\% of hybrid suggestions also appeared in the genre-only top three. Manual inspection found improvements over alphabetical genre ties for examples such as Frieren and Delicious in Dungeon, but also weaknesses: character-name collisions, creator biographies, broad story words, and separate editions can yield unhelpful recommendations. These judgments come from reading catalog descriptions, not a formal relevance study.
+For Frieren, description evidence brings Black Clover and Record of Grancrest War above candidates that tie on genres alone. For Delicious in Dungeon, shared terms such as ``dungeon'', ``adventurer'', and ``party'' surface closer premise matches than an alphabetical genre tie. The comparison also shows cases where the method does not help: common words can create weak matches, and catalog editions may appear as separate recommendations. These examples guided the scoring balance and support treating the recommendation reasons as useful evidence for readers to inspect, rather than as a guarantee of relevance.
+
+The evaluation script compares the hybrid and genre-only lists for representative seeds and can summarize output across the catalog. The tests check the ranker against the real Solr core, including that explanations are supported by both records, that the seed is not returned, and that ordering is deterministic. They also cover missing descriptions, unknown IDs, empty matches, and backend failure. These checks verify implementation behavior. Subjective relevance still needs evaluation with readers.
+
+Integration checks exercised the complete local path with the real catalog in Solr. The recommendation API tests cover successful responses, empty results, malformed and unknown IDs, unsupported methods, and backend errors. Ranking tests verify evidence in the reasons and stable ordering against catalog records. Browser checks covered an exact-title search, recommendations from a broad-query result, opening a suggested title in the same dialog, restoring focus on Escape, and keeping recommendations out of Saved. This separates component-level checks from the user's actual workflow.
+
+The search interface uses different recommendation entry points for different query intents. An exact title provides a clear seed, so suggestions appear automatically for that series. A broad query such as ``magic'' can return several plausible seeds; readers choose which result they want to explore before requesting similar titles. This avoids silently treating the first ranked result as the reader's preference. The detail dialog provides a further route to recommendations after a reader has opened a series. Each path uses the same ranker and explanation format.
+
+\section{User evaluation}
+Three participants completed moderated tasks using the prototype. The task prompts were:
+\begin{enumerate}
+  \item ``Search for Frieren: Beyond Journey's End and open its details.''
+  \item ``Search for `magic,' choose a series that looks interesting, and explain what information helped you choose it.''
+  \item ``Save two series, open Saved, then return to the catalog.''
+\end{enumerate}
+For each task the form recorded outcome, time, help, difficulty, and confidence; it also collected observer notes and open-ended comments. The report uses anonymous participant codes. Task-time fields were blank for all nine attempts, so efficiency cannot be assessed. Missing ratings and help fields are excluded from their denominators, not treated as zero or as no help.
+Sessions were moderated and followed the same three task prompts. The moderator recorded completion and assistance, then participants rated difficulty and confidence. Open-ended answers asked what was confusing, what information helped, and what they would change. The sample included two participants who described themselves as expert and one novice. Response identifiers and timestamps were removed from the shared data. Since the form allowed fields to be left blank, each rating summary uses only the responses present for that task.
+
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Yllll@{}}
+\toprule
+Task & Outcome & Help recorded & Difficulty (median) & Confidence (median)\\
+\midrule
+Find Frieren & 2 success, 1 partial & 2 none; 1 minor hint & 1 ($n=3$) & 5 ($n=3$)\\
+Choose from ``magic'' & 3 success & 1 none; 2 missing & 1 ($n=1$) & 5 ($n=1$)\\
+Save and return & 3 success & 2 none; 1 missing & 1 ($n=3$) & 5 ($n=3$)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Overall, eight of nine task attempts fully succeeded; one partially succeeded and none failed. All participants rated overall ease 5 out of 5. These outcomes are encouraging for task completion but are not evidence of speed or general usability beyond this small moderated sample. The novice participant needed a minor hint on the known-title task and reported unfamiliarity with manga concepts.
+The outcomes show that the basic catalog journeys were feasible for this group. They do not show that readers found the most relevant title, because the measure was task completion rather than a judged relevance set. The ``magic'' task is especially informative: participants could finish, but some struggled to justify a choice. The anecdotal comment ``Making blind Choice is hard'' motivated adding similar-title suggestions with reasons, alongside improvements to excerpts. Task completion alone did not tell us whether users had enough information to choose confidently.
+
+The clearest repeated issue concerned choosing from ``magic'' results. All three observer notes mentioned result presentation or description quality: plain text, insufficient highlighting, or excerpts that seemed unrelated. Open responses also described the choice as difficult when results did not appear distinct. Participants could complete the search, yet some still lacked enough evidence to choose confidently. One participant suggested moving Saved, but all completed the save-and-return task; this is a weaker signal. Participants mentioned visual cues, better descriptions, highlighting, and ranking. These are suggestions to test, not proof that any particular technical solution is required.
+The improvements were therefore aimed at the decision point. Query terms are highlighted in excerpts; result rows make creator, genres, and publisher easy to compare; a reader can ask for similar titles from a broad result; and the detail view shows recommendation reasons. These changes respond to the observed request for a less ``blind'' choice. They have not yet been evaluated in a second usability round, so their effect on decision confidence remains an open question.
+
+\section{Limitations and next steps}
+The catalog is a snapshot; records can have missing genres or descriptions, and edition grouping has not been comprehensively reviewed. Publisher images were not added: a technical pilot found image URLs, but did not establish general permission to reuse them. Recommendations can still overvalue shared names or generic language, while genre ties have no popularity or recency signal. User evaluation had only three participants, missing ratings on the ``magic'' task, and no timing data. It supports qualitative iteration, not statistical claims.
+
+Further usability sessions should record task times and test whether query-relevant snippets, distinguishing metadata, and recommendations help readers explain their choices. The search-page recommendation panel should also be evaluated for usefulness versus clutter. Any cover-image pilot requires permission to reuse publisher images; the current no-image layout remains complete.
+
+\section{Team contributions and tools}
+Alessandro Tognoni implemented the publisher spiders, record normalization, catalog merge, and recommendation ranker and its catalog comparison. Jeffre Daniel Martinez Marroquin implemented the results table, filters, and recommendation API contract and tests. Tarun Deepak implemented the browser experience, highlighted snippets, saved-list interactions, detail and search recommendation UI, and integration. All members contributed to integration and review. AI tools assisted with implementation and drafting; the team reviewed changes and ran the project's tests and browser checks. Recommendation measurements and manual relevance judgments are reported with their limitations above.
+
+\end{document}
