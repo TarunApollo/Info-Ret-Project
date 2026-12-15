@@ -47,6 +47,16 @@ Results keep the tabular view with title, creator, genres, and publisher. Each t
 Search, page, and view changes support browser Back/Forward. Closing details with Close or Escape restores focus and scroll position. External sources open in a new tab; a link does not guarantee free chapters, a complete translation, or availability in your region.
 
 
-## Local setup and architecture
+## Run locally
 
-Follow the [architecture and handoff guide](ARCHITECTURE.md) to run the shared baseline, understand the folder hierarchy, and find where each feature plugs in.
+Requirements: Node.js 22 or newer and Docker with Docker Compose. From the repository root, start Solr, import the committed catalog, and launch the web server:
+
+```sh
+docker compose up -d solr
+node retrieval/index.mjs collection/data/catalog.json
+node retrieval/dev-server.mjs
+```
+
+Open <http://127.0.0.1:4173>. Keep the server terminal running while using Panel. Stop it with `Ctrl+C`; when finished, stop Solr with `docker compose down`.
+
+For architecture details, publisher collection, and the record and API contracts, see the [architecture guide](ARCHITECTURE.md).
