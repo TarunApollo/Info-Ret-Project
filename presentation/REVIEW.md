@@ -8,8 +8,8 @@
 - Not built: "Lanterns over the city" (night-city artwork) and "2,610" (kinetic numbers). Both are described in STORYLINES.md.
 
 ## Facts on screen and their sources
-- 3 publishers, ≈5,300 page visits (≈1,700 + 1,260 + 2,350), robots.txt, one page at a time: ARCHITECTURE.md.
-- 2,610 series and 35 merged duplicates (Fullmetal Alchemist, VIZ + Yen Press): ARCHITECTURE.md and .data/merge-report.txt.
+- 3 publishers, about 5,300 page visits (about 1,700 + 1,260 + 2,350), robots.txt, one page at a time: README.md.
+- 2,610 series and 35 merged duplicates (Fullmetal Alchemist, VIZ + Yen Press): README.md and .data/merge-report.txt.
 - 142 results for "magic": the live app (screenshot).
 - 8 of 9 tasks fully completed, ease 5/5, the quote "Making blind Choice is hard", and "finish, but not always decide": progress_report.tex and the usability CSV.
 - Genre-only picks vs hybrid picks for Frieren, and the reason strings: retrieval/compare-recommendations.mjs and /api/recommendations, run live.

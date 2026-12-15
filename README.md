@@ -1,55 +1,45 @@
-# Manga Search
+# Panel: Manga Search and Discovery
 
-Information Retrieval course project by Tarun, Ale, and Jeffre. See [the project overview](PROJECT_OVERVIEW.md) and [architecture guide](ARCHITECTURE.md) for the implementation and local setup.
+Panel is an information-retrieval system for searching a merged manga catalog and discovering related series. The catalog contains 2,610 records from VIZ Media, Seven Seas Entertainment, and Yen Press.
 
-## Shared baseline
+## What Panel does
 
-The baseline runs from Scrapy spiders through Solr to Panel. It supports browsing, title search, and opening series details and source links. The catalog is crawled from three publisher sites: VIZ Media, Seven Seas Entertainment, and Yen Press. A merged snapshot lives in `collection/data/catalog.json`.
+- Searches by title, aliases, creator, and description; supports paginated browsing.
+- Presents results in a responsive table with creator, genres, publisher, save action, and short query-highlighted excerpts.
+- Filters by genre, publisher, and creator. Filters combine and are preserved in the URL for Back/Forward navigation and shareable searches.
+- Recommends similar titles for an exact-title query, when a reader selects **Find similar** on a result in a broader search, and from series details. Suggestions show the shared genres and/or description terms that contributed to the ranking.
+- Saves a device-local shortlist. Save, remove, and undo are supported; saved entries are browser-local snapshots and do not sync between devices.
 
-Agree on the manga record format and the search response before building the three parts. At minimum, the interface needs a stable ID, title, creator, description, and source links. Include genres and publisher for filtering.
+## Technology and data flow
 
-### Proposed baseline work split
+Python and Scrapy crawl publisher pages. Publisher-specific parsers normalize their data into JSON records. A merge step combines records for the same series while retaining source links. The committed snapshot is `collection/data/catalog.json`.
 
-| Person | Baseline work |
-| --- | --- |
-| Ale | `collection/` · Lead the Scrapy collection and normalize manga records with source links. |
-| Tarun | `public/` · Lead UI and UX decisions, including the Panel theme and the search, browse, and series detail flows. |
-| Jeffre | `retrieval/` · Set up the Solr index and search response with Tarun, and coordinate usability testing with three classmates. |
+Node.js validates and imports the records into Apache Solr 10.1, which powers search, filters, facets, highlighting, and recommendation candidate retrieval. Node.js API handlers return JSON to the browser interface, implemented with HTML, CSS, and JavaScript. Docker Compose runs Solr locally.
 
-## Feature plan
+```mermaid
+flowchart LR
+  Sites[Publisher sites] --> Spiders[Python Scrapy spiders]
+  Spiders --> Merge[Normalize and merge JSON]
+  Merge --> Catalog[collection/data/catalog.json]
+  Catalog --> Importer[Node catalog importer]
+  Importer --> Solr[Apache Solr]
+  Browser[Browser interface] <--> API[Node.js API]
+  API <--> Solr
+```
 
-We will build four features. Each teammate owns one simple feature, and all three teammates build automatic recommendations together.
+Each catalog record has a stable slug ID, title, aliases, creator, description, genres, publisher, and source URLs. Missing optional values remain empty. The index contains 2,610 unique series IDs. Descriptions are present for 2,609 records, creators for 2,601, genres for 2,565, publishers for all 2,610, and aliases for 933. Edition and spin-off grouping still needs review.
 
-### Three simple features
+## Recommendation method
 
-| Person | Feature |
-| --- | --- |
-| Ale | **Filtering.** Let readers narrow title-search results by at least three attributes. Start with genre, publisher, and creator and verify coverage in the collected records. |
-| Tarun | **Result snippets.** Show up to three lines from each result with matching query terms highlighted. |
-| Jeffre | **Tabular results.** Show one manga series per row with columns for title, creator, and genre. |
+`retrieval/recommendations.mjs` uses a selected series as its seed. Solr MoreLikeThis extracts distinctive words from the seed description and retrieves a bounded candidate pool. The ranker combines weighted description-word overlap with exact genre overlap, excludes the seed, deduplicates by ID, and returns up to three suggestions. Explanations state the shared genres or description words supporting each suggestion. When description data is unavailable or does not supply enough candidates, exact shared genres provide a fallback. This is lexical content matching, with no personal reading history or embedding model.
 
-### One shared complex feature
+For a clear exact-title search, Panel automatically shows suggestions for that title. Broad searches can have several possible seeds, so readers select a result and choose **Find similar**. The same suggestions also appear in the selected series' details. Recommendation failures do not block search or details.
 
-**Automatic recommendations.** Suggest similar manga alongside search results and explain why the system selected them.
-
-## Discovery interface
-
-Results keep the tabular view with title, creator, genres, and publisher. Each title includes a three-line highlighted excerpt when search highlighting is available, or a description excerpt otherwise. These excerpts are not guaranteed spoiler-free. On narrow screens, rows stack with visible metadata labels and a Save action.
-
-- Narrow any search or browse by **Genre**, **Publisher**, and **Creator**. Each genre and publisher choice shows how many series match. Filters stay in the URL, so Back/Forward and shared links keep them.
-- An exact-title search shows **Similar to** that title on the first page. For broader searches, use **Find similar** on a result. Catalog details also show **Similar titles**. Suggestions explain shared genres or distinctive description words.
-- Choose **Save for later** from a result or its details. **Saved** opens your shortlist; **All manga** returns to the same catalog query, filters, and page.
-- Remove an item and choose **Undo** to restore it. Details include alternative titles, genres, the full description, and named external source links.
-- The shortlist is saved only in this browser on this device and site origin. It stores record snapshots, not live catalog updates; clearing browser data removes it. There are no accounts or cross-device sync.
-- Once the page is loaded, viewing saved records and their details does not require Solr. This is not an offline-installed app: loading the site still requires its files.
-- If browser storage is blocked or full, saving reports an error without claiming success. Corrupt saved entries are ignored with a warning so catalog browsing still works.
-
-Search, page, and view changes support browser Back/Forward. Closing details with Close or Escape restores focus and scroll position. External sources open in a new tab; a link does not guarantee free chapters, a complete translation, or availability in your region.
-
+The recommendation comparison and catalog-wide evaluation are documented in [`retrieval/recommendations-evaluation.md`](retrieval/recommendations-evaluation.md). The comparison is based on catalog text and manual inspection, not a user relevance study.
 
 ## Run locally
 
-Requirements: Node.js 22 or newer and Docker with Docker Compose. From the repository root, start Solr, import the committed catalog, and launch the web server:
+Requirements: Node.js 22 or newer and Docker with Docker Compose. From the repository root:
 
 ```sh
 docker compose up -d solr
@@ -57,6 +47,44 @@ node retrieval/index.mjs collection/data/catalog.json
 node retrieval/dev-server.mjs
 ```
 
-Open <http://127.0.0.1:4173>. Keep the server terminal running while using Panel. Stop it with `Ctrl+C`; when finished, stop Solr with `docker compose down`.
+Open <http://127.0.0.1:4173>. Keep the web-server terminal running while using Panel. Stop it with `Ctrl+C`; when finished, stop Solr with `docker compose down`. The committed catalog import is repeatable and does not require crawling.
 
-For architecture details, publisher collection, and the record and API contracts, see the [architecture guide](ARCHITECTURE.md).
+## Refresh the catalog
+
+Crawling requires Python 3.11 or newer. Install the collector dependencies and run the three publisher spiders, then merge their output:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r collection/requirements.txt
+cd collection
+python -m scrapy crawl viz -O ../.data/viz.json
+python -m scrapy crawl sevenseas -O ../.data/sevenseas.json
+python -m scrapy crawl yenpress -O ../.data/yenpress.json
+python -m panel_collection.merge -o data/catalog.json ../.data/viz.json ../.data/sevenseas.json ../.data/yenpress.json
+```
+
+The spiders follow publisher-specific access rules and request delays. Crawls can take tens of minutes to over an hour. Review the merge report and metadata coverage before replacing the committed catalog; the existing snapshot is sufficient for local startup and grading.
+
+## API and code map
+
+- `GET /api/series?q=<query>&page=<n>` searches or browses and returns `{ items, total, page, page_size, facets }`.
+- `GET /api/series?id=<slug>` returns `{ item }` for series details.
+- `GET /api/recommendations?seed_id=<slug>` returns `{ items }` with up to three `{ id, title, reason }` suggestions.
+- `collection/panel_collection/` contains spiders, record normalization, and catalog merging.
+- `retrieval/index.mjs` imports the catalog; `retrieval/solr.mjs` provides the Solr client and public record mapping.
+- `retrieval/recommendations.mjs` ranks suggestions; `api/` contains the HTTP handlers.
+- `public/app.mjs` handles browser requests, navigation, details, recommendations, and the saved list. `public/results.mjs` renders the results table; `public/filters.mjs` renders filter controls.
+- `tests/` contains the Node test-runner tests.
+
+Run tests with Solr available and the catalog imported:
+
+```sh
+node --test 'tests/*.test.mjs'
+```
+
+## Evaluation and report
+
+Three participants completed moderated tasks: find *Frieren* and open details; search for `magic`, choose a series, and explain the choice; save two series, open Saved, and return to the catalog. Eight of nine attempts fully succeeded and one partially succeeded. Overall ease was rated 5/5 by all three participants. Task times were not recorded. The strongest feedback concerned weak result differentiation and excerpts, including one participant's comment that choosing felt like a "blind choice". The anonymized response export is `Panel — Moderated Usability Session Log.csv`.
+
+The final course report is available as [`final_report.pdf`](final_report.pdf), with its LaTeX source in [`final_report.tex`](final_report.tex).

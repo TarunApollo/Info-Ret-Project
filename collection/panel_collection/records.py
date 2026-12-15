@@ -1,4 +1,4 @@
-"""Build the shared series record from scraped fields (contract in ARCHITECTURE.md)."""
+"""Build the shared series record from scraped fields (contract documented in README.md)."""
 
 import hashlib
 import re
