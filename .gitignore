@@ -4,6 +4,7 @@
 .data/
 __pycache__/
 .scrapy/
+.DS_Store
 
 # LaTeX build byproducts for the progress report
 /progress_report.aux
