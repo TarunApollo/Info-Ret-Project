@@ -1,6 +1,6 @@
 # Manga Search
 
-Information Retrieval course project by Tarun, Ale, and Jeffre. See [the assignment brief](project_desc.pdf) for requirements and deadlines.
+Information Retrieval course project by Tarun, Ale, and Jeffre. See [the project overview](PROJECT_OVERVIEW.md) and [architecture guide](ARCHITECTURE.md) for the implementation and local setup.
 
 ## Shared baseline
 
